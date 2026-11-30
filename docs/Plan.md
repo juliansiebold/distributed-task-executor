@@ -3,8 +3,9 @@
 ## Next step
 
 - **Issue:** [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
-- **Stage:** Implement
+- **Stage:** Review [PR #47](https://github.com/juliansiebold/distributed-task-executor/pull/47) with `code-review`
 - **Handoff:** [post-grill handoff on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-7291834749)
+- **After the review:** hand off to [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) as a grilling session. The maintainer wants the system architecture worked out top down, together, before more of milestone 1 is built
 
 ## About this plan
 
@@ -53,6 +54,7 @@ One Task goes from `POST /tasks` to Succeeded across separate processes.
 - [#8](https://github.com/juliansiebold/distributed-task-executor/issues/8) New Tasks always start Pending
 - [#11](https://github.com/juliansiebold/distributed-task-executor/issues/11) Task state transition test suite
 - [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
+- [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
 - [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
 - [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
@@ -75,7 +77,6 @@ A Task survives a crashed Worker, and a Task that keeps failing ends in Dead Let
 The headline moment, and the proof behind it.
 
 - [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) demo command and dashboard
-- [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#21](https://github.com/juliansiebold/distributed-task-executor/issues/21) Chaos tests
 
 **The project is presentable at the end of this milestone.**
