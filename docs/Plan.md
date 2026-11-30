@@ -74,6 +74,7 @@ A Task survives a crashed Worker, and a Task that keeps failing ends in Dead Let
 The headline moment, and the proof behind it.
 
 - [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) demo command and dashboard
+- [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#21](https://github.com/juliansiebold/distributed-task-executor/issues/21) Chaos tests
 
 **The project is presentable at the end of this milestone.**
