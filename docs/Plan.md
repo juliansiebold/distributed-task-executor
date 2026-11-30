@@ -3,6 +3,7 @@
 ## Next step
 
 - **Issue:** [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
+- [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
 - **Stage:** Grill
 - **Handoff:** [handoff comment on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-6735316305)
 
