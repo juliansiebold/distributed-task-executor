@@ -2,10 +2,9 @@
 
 ## Next step
 
-- **Issue:** [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
-- **Stage:** Review [PR #47](https://github.com/juliansiebold/distributed-task-executor/pull/47) with `code-review`
-- **Handoff:** [post-grill handoff on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-7291834749)
-- **After the review:** hand off to [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) as a grilling session. The maintainer wants the system architecture worked out top down, together, before more of milestone 1 is built
+- **Issue:** [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
+- **Stage:** Grill, together with the maintainer, top down
+- **Handoff:** [handoff comment on #41](https://github.com/juliansiebold/distributed-task-executor/issues/41#issuecomment-7292366065)
 
 ## About this plan
 

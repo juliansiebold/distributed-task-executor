@@ -1,4 +1,3 @@
-import importlib
 from dataclasses import FrozenInstanceError, fields
 from uuid import uuid4
 
@@ -9,13 +8,10 @@ from distributed_task_executor.application.ports import (
     LeaseLost,
     TaskAlreadyExists,
     TaskChanged,
+    TaskLeased,
     TaskNotFound,
     WriteRefused,
 )
-
-
-def test_ports_module_imports() -> None:
-    importlib.import_module("distributed_task_executor.application.ports")
 
 
 def test_lease_holds_task_worker_and_attempt_but_no_expiry() -> None:
@@ -38,7 +34,7 @@ def test_lease_cannot_change_after_creation() -> None:
         lease.attempt = 2  # type: ignore[misc]
 
 
-@pytest.mark.parametrize("refusal", [LeaseLost, TaskChanged])
+@pytest.mark.parametrize("refusal", [LeaseLost, TaskChanged, TaskLeased])
 def test_refused_writes_can_be_caught_as_one_kind(refusal: type[WriteRefused]) -> None:
     with pytest.raises(WriteRefused):
         raise refusal("refused")

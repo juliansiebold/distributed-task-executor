@@ -27,6 +27,10 @@ class TaskChanged(WriteRefused):
     """The Task is no longer in the state the State Store loaded it in."""
 
 
+class TaskLeased(WriteRefused):
+    """A Worker holds a valid Lease on the Task, so only that Worker can change it."""
+
+
 class TaskNotFound(Exception):
     """No Task with this Task ID is stored."""
 
@@ -53,7 +57,9 @@ class TaskQueue(Protocol):
 
     It holds Task IDs, never Task state. The same Task ID may be queued more
     than once, for example when the Watchdog re-queues a Task stuck in Pending.
-    A Worker that pops the Task ID of a Task it can't claim drops it.
+    A Worker that pops the Task ID of a Task it can't claim drops it. `claim`
+    then raises `TaskException`, usually because another Worker already
+    claimed the Task, or `TaskChanged` if the two claims overlapped.
     """
 
     async def push(self, task_id: TaskId) -> None:
@@ -65,7 +71,8 @@ class TaskQueue(Protocol):
 
         Never returns without a Task ID. Cancel the call to stop waiting, or
         wrap it in `asyncio.timeout` to give up after a while. A cancelled call
-        removes nothing from the Task Queue.
+        may still have removed a Task ID that it never returned. That Task stays
+        Pending, and the Watchdog re-queues Tasks stuck in Pending (#14).
         """
         ...
 
@@ -89,12 +96,15 @@ class StateStore(Protocol):
     - Only the Lease holder can extend a Lease. A Heartbeat from anyone else is
       refused.
     - Only the current Lease holder can change a Task's state after claiming
-      it. A Lease is lost as soon as it expires, even if the Watchdog hasn't
-      swept it yet.
+      it. While its Lease is valid, `transition` refuses with `TaskLeased`, so
+      the Task can't change under the holder. A Lease is lost as soon as it
+      expires, even if the Watchdog hasn't swept it yet.
     - A report from a Worker that lost its Lease is rejected, and the Task is
       unchanged.
     - Only the State Store's clock decides when a Lease expires (ADR 005).
       Callers pass the TTL as a duration and never compare times themselves.
+
+    Tasks are never deleted, so a valid Lease always belongs to a stored Task.
 
     Crash Reports: every expired Lease has one Crash Report, and a late report
     is added to it. Either the Watchdog's sweep or the late report may arrive
@@ -132,7 +142,8 @@ class StateStore(Protocol):
         """Renews the Lease so it expires `ttl` from now. Touches only the Lease.
 
         Raises `LeaseLost` if the Lease has expired, belongs to another Worker
-        or is for a stale Attempt.
+        or is for a stale Attempt. Never raises `TaskNotFound`, because a valid
+        Lease always belongs to a stored Task.
         """
         ...
 
@@ -145,17 +156,23 @@ class StateStore(Protocol):
         or `Task.fail`.
 
         Raises `LeaseLost` if the Lease has expired, belongs to another Worker
-        or is for a stale Attempt. The Task is then unchanged.
+        or is for a stale Attempt. The Task is then unchanged. Never raises
+        `TaskChanged` or `TaskNotFound`: while the Lease is valid, nothing else
+        can change the Task, and Tasks are never deleted. A `TaskException` from
+        `outcome` reaches the caller unchanged, and the Lease is kept.
         """
         ...
 
     async def transition(self, task_id: TaskId, action: Callable[[Task], None]) -> None:
-        """Applies a domain action to a Task that no Worker holds a Lease on.
+        """Applies a domain action to a Task that no Worker holds a valid Lease on.
 
-        Used by the Orchestrator Watchdog, for example with `Task.retry` or
-        `Task.dead_letter`.
+        Used by the Orchestrator Watchdog, for example with `Task.fail` on a
+        Task whose Lease has expired, or with `Task.retry` and
+        `Task.dead_letter`. The State Store checks for a valid Lease against its
+        own clock, in the same atomic step as the write.
 
-        Raises `TaskChanged` if another write got there first, and
-        `TaskNotFound` if there is no such Task.
+        Raises `TaskLeased` if a Worker holds a valid Lease on the Task,
+        `TaskChanged` if another write got there first, and `TaskNotFound` if
+        there is no such Task.
         """
         ...

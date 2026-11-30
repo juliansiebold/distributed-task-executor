@@ -14,5 +14,5 @@ Safety doesn't depend on any Worker knowing the time. The Attempt number is the 
 ## Consequences
 
 - No Clock port. ADR 003's list of driven adapters no longer includes a clock.
-- The contract suite can't move time forward. Lease tests use short real TTLs, for example 100 ms, and wait slightly longer than the TTL.
+- The contract suite can't move time forward, so Lease tests use short real TTLs. To keep them reliable on a slow CI runner, leave wide margins: wait at least twice the TTL before expecting a Lease to have expired, and send a Heartbeat well before half the TTL has passed. The exact numbers are #3's to choose.
 - Any other time limit the system checks, such as a Task stuck in Pending (#14), follows the same rule.
