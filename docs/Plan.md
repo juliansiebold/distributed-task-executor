@@ -4,7 +4,7 @@
 
 - **Issue:** [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
 - **Stage:** Implement
-- **Handoff:** [handoff comment on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-6735316305)
+- **Handoff:** [post-grill handoff on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-7291834749)
 
 ## About this plan
 
