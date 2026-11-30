@@ -11,6 +11,8 @@
 
 **Handoffs:** post each one as a comment on the issue it hands off to. Cover what's decided, what to read first, gotchas, how to verify, and suggested skills. Link to issues, ADRs and docs rather than copying them, and leave out secrets.
 
+Handoffs go in issue comments, not the OS temp directory that the `claude-handoff` skill uses, so they can be read from any machine. This assumes a single contributor. With more contributors, revisit where handoffs and "Next step" live, since one shared "Next step" in `Plan.md` will conflict.
+
 When the issue already says everything needed, skip the handoff. After a review, write "Handoff: none needed" in "Next step". After a grill, post that line as the post-grill comment, so the next agent knows the grill finished.
 
 **PR size:** count the added and deleted lines from `git diff --numstat -M main...HEAD -- . ':!uv.lock'`. This leaves out generated files and files moved without changes. Tests and docs count.
