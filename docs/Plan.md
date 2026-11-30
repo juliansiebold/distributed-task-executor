@@ -3,7 +3,7 @@
 ## Next step
 
 - **Issue:** [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
-- **Stage:** Grill
+- **Stage:** Implement
 - **Handoff:** [handoff comment on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-6735316305)
 
 ## About this plan
@@ -23,7 +23,7 @@ src/distributed_task_executor/
 ├── cli.py          # entry point: demo, api, worker, watchdog
 ├── core/           # Task and its lifecycle
 ├── application/    # use cases, ports, Lease
-├── adapters/       # fakeredis, SQLite, timer, clock
+├── adapters/       # fakeredis, SQLite, timer
 └── services/       # api, worker, watchdog, dashboard
 tests/              # lifecycle, contract, chaos
 ```
