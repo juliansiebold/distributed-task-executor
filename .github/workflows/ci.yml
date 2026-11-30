@@ -11,3 +11,4 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest
       - run: uv run lint-imports
+      - run: exit 1  # throwaway: proves Require CI blocks an admin merge
