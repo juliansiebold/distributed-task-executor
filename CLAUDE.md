@@ -3,6 +3,8 @@
 "Next step" in `docs/Plan.md` names the current issue. Start new work there. If that issue has a post-grill comment, it overrides "Next step": switch to the branch it names and continue from there. Follow these stages in order, loading the `mattpocock-skills` skills each one names.
 
 1. **Grill**, when design decisions are open: `grilling` and `domain-modeling`. Commit any docs it changes to the issue's branch. Done when no decision is left assumed, and `GLOSSARY.md`, ADRs and issues record the outcome.
+
+   **Quiz:** now and then, not every round, ask the maintainer a background question about the concepts in play, for example fencing tokens or Redis transactions. Mark it as a quiz, give no recommended answer, and keep it separate from the numbered decisions. If the answer wobbles, teach kindly, with a concrete scenario from this project.
 2. **Hand off to implementation**, after a grill: if the grill committed anything, update "Next step" on the issue's branch to say Implement, and push the branch. Then post the post-grill comment, naming the branch or "no branch". If nothing was committed, leave "Next step" alone. Implementation continues on any branch named, so one PR carries both. Done when the comment is on the issue and any branch it names is pushed.
 3. **Implement** the issue test-first: `tdd`. Check **PR size** first. Add `codebase-design` for module boundaries and `diagnosing-bugs` for hard bugs. Done when the issue's "Done when" list is met.
 4. **Open the PR:** `pr`.
