@@ -2,9 +2,9 @@
 
 ## Next step
 
-- **Issue:** [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
+- **Issue:** [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - **Stage:** Grill
-- **Handoff:** [handoff comment on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-6735316305)
+- **Handoff:** none needed. #41's open questions and [the note from grilling #10](https://github.com/juliansiebold/distributed-task-executor/issues/41#issuecomment-7291532967) cover it. #10's grill is finished, and its implementation comes next ([post-grill handoff](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-7291834749))
 
 ## About this plan
 
@@ -52,6 +52,7 @@ One Task goes from `POST /tasks` to Succeeded across separate processes.
 - [#7](https://github.com/juliansiebold/distributed-task-executor/issues/7) Complete the Task lifecycle
 - [#8](https://github.com/juliansiebold/distributed-task-executor/issues/8) New Tasks always start Pending
 - [#11](https://github.com/juliansiebold/distributed-task-executor/issues/11) Task state transition test suite
+- [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
 - [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
 - [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
@@ -75,7 +76,6 @@ A Task survives a crashed Worker, and a Task that keeps failing ends in Dead Let
 The headline moment, and the proof behind it.
 
 - [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) demo command and dashboard
-- [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#21](https://github.com/juliansiebold/distributed-task-executor/issues/21) Chaos tests
 
 **The project is presentable at the end of this milestone.**
