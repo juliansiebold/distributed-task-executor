@@ -8,6 +8,8 @@
 
 > **Amendment (November 3, 2026):** `Task.transition_to`, `Task.increase_retry` and `Task.retry_count` are public on purpose. The State pattern accepts this collaboration between the Task and its states: the Task's actions delegate to the current state, and the state classes guard which transitions are allowed by raising `TaskException` for any move they don't permit. Hiding these members would protect against code calling them directly, which is not what this pattern is here to demonstrate.
 
+> **Amendment (November 30, 2026):** The "Task version" in the first amendment is the Task's status and Retry count together. Every transition changes one of them, and no pair can come back, so `Task` needs no version field and core stays free of storage concerns. The State Store applies the domain action itself: it loads the Task, calls the action, and saves only if the Task is still in the state it loaded. Callers never see the version (see #10). If a later feature changes a Task without changing its status or Retry count, this no longer holds, and the State Store needs a real version.
+
 ---
 
 ## Context & Problem Statement
