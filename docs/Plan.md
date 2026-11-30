@@ -3,7 +3,6 @@
 ## Next step
 
 - **Issue:** [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
-- [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
 - **Stage:** Grill
 - **Handoff:** [handoff comment on #10](https://github.com/juliansiebold/distributed-task-executor/issues/10#issuecomment-6735316305)
 
@@ -54,6 +53,7 @@ One Task goes from `POST /tasks` to Succeeded across separate processes.
 - [#8](https://github.com/juliansiebold/distributed-task-executor/issues/8) New Tasks always start Pending
 - [#11](https://github.com/juliansiebold/distributed-task-executor/issues/11) Task state transition test suite
 - [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
+- [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
 - [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
 - [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
 - [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) Map Tasks to and from storage
