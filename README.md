@@ -26,7 +26,7 @@ Observability / Health checks
 The State Store and Task Queue are designed as ports, so their implementations can be replaced (in progress, see #10). See `GLOSSARY.md` for the meaning of these terms.
 
 ### Task Sequence
-```Mermaid
+```mermaid
 sequenceDiagram
     autonumber
     actor Client
