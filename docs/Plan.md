@@ -55,6 +55,7 @@ One Task goes from `POST /tasks` to Succeeded across separate processes.
 - [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
 - [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
+- [#49](https://github.com/juliansiebold/distributed-task-executor/issues/49) Measure test coverage and test quality
 - [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
 - [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
 - [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) Map Tasks to and from storage
