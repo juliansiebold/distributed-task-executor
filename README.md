@@ -28,7 +28,7 @@ The State Store and Task Queue are designed as ports, so their implementations c
 ### Architecture
 ![System overview: the API Listener, Workers and Watchdog only talk to the Task Queue and the State Store, never to each other](docs/architecture/system-overview.svg)
 
-- [System overview](docs/architecture/system-overview.html): what each part does, what's decided and what's still open. GitHub shows this page as source, so open it in a browser from a clone.
+- [System overview](docs/architecture/system-overview.md): what each part does, what's decided and what's still open.
 - [Task sequence](docs/architecture/task-sequence.md): one Task step by step, including recovery.
 
 ### Acknowledgements

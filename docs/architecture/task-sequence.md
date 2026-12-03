@@ -1,6 +1,6 @@
 # Task sequence
 
-One Task from submission to its outcome, including what happens when a Worker stops responding. For the parts and how they connect, see the [system overview](system-overview.svg). Terms are defined in the [glossary](../../GLOSSARY.md).
+One Task from submission to its outcome, including what happens when a Worker stops responding. For the parts and how they connect, see the [system overview](system-overview.md). Terms are defined in the [glossary](../../GLOSSARY.md).
 
 ```mermaid
 sequenceDiagram

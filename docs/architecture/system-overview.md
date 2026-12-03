@@ -1,0 +1,33 @@
+# System overview
+
+Every process in the system and who talks to whom. It shows the design as decided so far, and most of it isn't built yet. The [Task sequence](task-sequence.md) shows the same parts step by step, and the [glossary](../../GLOSSARY.md) defines the terms.
+
+![The API Listener, Workers and Watchdog each call the Task Queue and the State Store, which run in one fakeredis server. The dashboard reads the State Store.](system-overview.svg)
+
+Each arrow starts at the process that makes the call. Orange marks the recovery path. The Worker, API Listener and Watchdog never call each other: everything they know about one another comes from the Task Queue and the State Store.
+
+## What each part does
+
+| Part | Job | Calls |
+| --- | --- | --- |
+| **Client** | Submits a Task and gets its Task ID back | API Listener |
+| **API Listener** | Records the Task as Pending, then queues its ID | State Store, Task Queue |
+| **Worker** | Takes a Task ID, claims the Task with a Lease, runs it and reports Succeeded or Failed | Task Queue, State Store |
+| **Orchestrator Watchdog** | Regularly looks for expired Leases, Failed Tasks and Tasks stuck in Pending | State Store, Task Queue |
+| **Dashboard** | Shows Tasks, Leases and Crash Reports, and has the key that kills a Worker | State Store |
+| **Task Queue** | Keeps the line of waiting Task IDs | Nobody |
+| **State Store** | Holds the truth about every Task and Lease | Nobody |
+
+## Decided
+
+- The demo submits its own Tasks over HTTP.
+- Killing a Worker means `SIGKILL`, with no chance to clean up.
+- Only the State Store's clock decides when a Lease expires ([ADR 005](../adr/005-state-store-clock-decides-lease-expiry.md)).
+- The demo must behave like a system on about 10 machines.
+
+## Still open
+
+- A Task can run more than once. Who makes sure that does no harm?
+- How do we simulate 10 machines, and how many Workers is that?
+- Does the dashboard run as its own process?
+- What happens when each of the other processes dies?
