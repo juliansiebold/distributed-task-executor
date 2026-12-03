@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Executor Overview</title>
+<style>
+/* Layout: one wide system map first, then a who-talks-to-whom table and the decided/open lists. */
+:root {
+  --bg: #f6f8f9; --surface: #ffffff; --fg: #1b2a33; --muted: #53656f;
+  --line: #c3ced4; --shared: #e6edf0; --recover: #b3401f;
+  --display: system-ui, sans-serif;
+  --body: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11191e; --surface: #1a252b; --fg: #e3ebef; --muted: #9db0ba;
+    --line: #40525c; --shared: #202e35; --recover: #ff9470; color-scheme: dark;
+  }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--body); }
+main {
+  max-width: 1100px; margin: 0 auto; padding-block: 32px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 32px;
+}
+main > * { min-width: 0; }
+h1, h2 { font-family: var(--display); line-height: 1.2; margin: 0; text-wrap: balance; }
+h1 { font-size: 30px; }
+h2 { font-size: 20px; margin-bottom: 12px; }
+a { color: inherit; }
+p { margin: 8px 0 0; max-width: 65ch; }
+figure { margin: 0; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 75ch; margin-top: 12px; }
+.scroll { overflow-x: auto; }
+img { display: block; width: 100%; min-width: 860px; height: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 15px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: 500; }
+tbody th { font-weight: 600; white-space: nowrap; }
+.lists { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Task Executor Overview</h1>
+    <p>Every process in the system and who talks to whom. It shows the design as decided so far. Most of it isn't built yet. The <a href="task-sequence.md">Task sequence</a> shows the same parts step by step.</p>
+  </header>
+
+  <figure>
+    <div class="scroll" tabindex="0" role="region" aria-label="System diagram, scrolls sideways on small screens">
+      <img src="system-overview.svg" alt="The API Listener, Workers and Watchdog never talk to each other. Each of them calls the Task Queue and the State Store, which run in one fakeredis server. The dashboard reads the State Store.">
+    </div>
+    <figcaption>Each arrow starts at the process that makes the call. Orange marks the recovery path. The Worker, API Listener and Watchdog never call each other: everything they know about one another comes from the two stores in the middle.</figcaption>
+  </figure>
+
+  <section>
+    <h2>What each part does</h2>
+    <div class="scroll" tabindex="0" role="region" aria-label="Table of parts">
+      <table>
+        <thead><tr><th>Part</th><th>Job</th><th>Calls</th></tr></thead>
+        <tbody>
+          <tr><th>Client</th><td>Submits a Task and gets its Task ID back</td><td>API Listener</td></tr>
+          <tr><th>API Listener</th><td>Records the Task as Pending, then queues its ID</td><td>State Store, Task Queue</td></tr>
+          <tr><th>Worker</th><td>Takes a Task ID, claims the Task with a Lease, runs it and reports Succeeded or Failed</td><td>Task Queue, State Store</td></tr>
+          <tr><th>Watchdog</th><td>Regularly looks for expired Leases, Failed Tasks and Tasks stuck in Pending</td><td>State Store, Task Queue</td></tr>
+          <tr><th>Dashboard</th><td>Shows Tasks, Leases and Crash Reports, and has the key that kills a Worker</td><td>State Store</td></tr>
+          <tr><th>Task Queue</th><td>Keeps the line of waiting Task IDs</td><td>Nobody</td></tr>
+          <tr><th>State Store</th><td>Holds the truth about every Task and Lease</td><td>Nobody</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="lists">
+    <section>
+      <h2>Decided</h2>
+      <ul>
+        <li>The demo submits its own Tasks over HTTP.</li>
+        <li>Killing a Worker means SIGKILL, with no chance to clean up.</li>
+        <li>Only the State Store's clock decides when a Lease expires.</li>
+        <li>The demo must behave like a system on about 10 machines.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Still open</h2>
+      <ul>
+        <li>A Task can run more than once. Who makes sure that does no harm?</li>
+        <li>How do we simulate 10 machines, and how many Workers is that?</li>
+        <li>Does the dashboard run as its own process?</li>
+        <li>What happens when each of the other processes dies?</li>
+      </ul>
+    </section>
+  </div>
+</main>
+</body>
+</html>
