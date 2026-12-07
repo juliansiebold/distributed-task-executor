@@ -24,10 +24,13 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 - Killing a Worker means `SIGKILL`, with no chance to clean up.
 - Only the State Store's clock decides when a Lease expires ([ADR 005](../adr/005-state-store-clock-decides-lease-expiry.md)).
 - The demo must behave like a system on about 10 machines.
+- A Task may run more than once, because a Worker can die after doing the work but before reporting it. The system promises that a Task is never lost, not that it runs only once.
+- The outside system the Task Runner calls makes repeats harmless. The Task Runner gives it the Task ID as the key, because the Task ID stays the same across every Retry and the Attempt number doesn't.
+- The demo includes a stand-in for such an outside system, so it can show that a killed Worker's Task was carried out exactly once.
 
 ## Still open
 
-- A Task can run more than once. Who makes sure that does no harm?
+- What is the stand-in for the outside system called, and where does it run?
 - How do we simulate 10 machines, and how many Workers is that?
 - Does the dashboard run as its own process?
 - What happens when each of the other processes dies?
