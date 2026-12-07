@@ -4,7 +4,7 @@ Every process in the system and who talks to whom. It shows the design as decide
 
 ![The API Listener, Workers and Watchdog each call the Task Queue and the State Store, which run in one fakeredis server. The dashboard reads the State Store.](system-overview.svg)
 
-Each arrow starts at the process that makes the call. Orange marks the recovery path. The Worker, API Listener and Watchdog never call each other: everything they know about one another comes from the Task Queue and the State Store.
+Each arrow starts at the process that makes the call. Orange marks the recovery path. The Worker, API Listener and Watchdog never call each other: everything they know about one another comes from the Task Queue and the State Store. The Task Sink runs in a separate fakeredis server, because in production it would belong to someone else.
 
 ## What each part does
 
@@ -12,9 +12,10 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 | --- | --- | --- |
 | **Client** | Submits a Task and gets its Task ID back | API Listener |
 | **API Listener** | Records the Task as Pending, then queues its ID | State Store, Task Queue |
-| **Worker** | Takes a Task ID, claims the Task with a Lease, runs it and reports Succeeded or Failed | Task Queue, State Store |
+| **Worker** | Takes a Task ID, claims the Task with a Lease, runs it and reports Succeeded or Failed | Task Queue, State Store, Task Sink (through the Task Runner) |
 | **Orchestrator Watchdog** | Regularly looks for expired Leases, Failed Tasks and Tasks stuck in Pending | State Store, Task Queue |
 | **Dashboard** | Shows Tasks, Leases and Crash Reports, and has the key that kills a Worker | State Store |
+| **Task Sink** | Receives each Task's work, and refuses work it already has for that Task ID. In the demo it stands in for an outside system | Nobody |
 | **Task Queue** | Keeps the line of waiting Task IDs | Nobody |
 | **State Store** | Holds the truth about every Task and Lease | Nobody |
 
@@ -26,12 +27,11 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 - The demo must behave like a system on about 10 machines.
 - A Task may run more than once, because a Worker can die after doing the work but before reporting it. The system promises that a Task is never lost, not that it runs only once.
 - The outside system the Task Runner calls makes repeats harmless. The Task Runner gives it the Task ID as the key, because the Task ID stays the same across every Retry and the Attempt number doesn't.
-- The demo includes a stand-in for such an outside system, so it can show that a killed Worker's Task was carried out exactly once.
-- The stand-in runs in its own fakeredis server, separate from the one that holds the State Store and Task Queue. One Redis transaction can't span two servers, so the code can't update the Task and record the work in one atomic step, which no real outside system would allow either.
+- The demo includes a Task Sink, a stand-in for such an outside system, so it can show that a killed Worker's Task was carried out exactly once.
+- The Task Sink runs in its own fakeredis server, separate from the one that holds the State Store and Task Queue. One Redis transaction can't span two servers, so the code can't update the Task and record the work in one atomic step, which no real outside system would allow either.
 
 ## Still open
 
-- What is the stand-in for the outside system called?
 - How do we simulate 10 machines, and how many Workers is that?
 - Does the dashboard run as its own process?
 - What happens when each of the other processes dies?

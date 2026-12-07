@@ -33,6 +33,10 @@ _Avoid_: Queue (alone), dispatcher, broker
 The system of record for each Task's current state and Lease.
 _Avoid_: Database, DB, repository
 
+**Task Sink**:
+The outside system where a Task's work lands, for example a payment provider or a mail service. It refuses work it has already received for the same Task ID, so a Task that runs again does no harm.
+_Avoid_: Output, results store, target
+
 ### Task
 
 **Task**:
