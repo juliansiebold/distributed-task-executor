@@ -14,7 +14,7 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 | **API Listener** | Records the Task as Pending, then queues its ID | State Store, Task Queue |
 | **Worker** | Takes a Task ID, claims the Task with a Lease, runs it and reports Succeeded or Failed | Task Queue, State Store, Task Sink (through the Task Runner) |
 | **Orchestrator Watchdog** | Regularly looks for expired Leases, Failed Tasks and Tasks stuck in Pending | State Store, Task Queue |
-| **Dashboard** | Shows Tasks, Leases and Crash Reports, and has the key that kills a Worker | State Store |
+| **Dashboard** | Shows Tasks, Leases and Crash Reports, and has keys that kill a Worker or cut it off | State Store |
 | **Task Sink** | Receives each Task's work, and refuses work it already has for that Task ID. In the demo it stands in for an outside system | Nobody |
 | **Task Queue** | Keeps the line of waiting Task IDs | Nobody |
 | **State Store** | Holds the truth about every Task and Lease | Nobody |
@@ -28,6 +28,7 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 - The demo must behave like a system on about 10 machines.
 - A Task may run more than once, because a Worker can die after doing the work but before reporting it. The system promises that a Task is never lost, not that it runs only once.
 - The outside system the Task Runner calls makes repeats harmless. The Task Runner gives it the Task ID as the key, because the Task ID stays the same across every Retry and the Attempt number doesn't.
+- When the Task Sink already has the work for a Task ID, the Task Runner counts that as success. The work is done, whoever did it. Counting it as an error would retry the Task until it ended in Dead Letter, although its work landed.
 - The demo includes a Task Sink, a stand-in for such an outside system, so it can show that a killed Worker's Task was carried out exactly once.
 - The Task Sink runs in its own fakeredis server, separate from the one that holds the State Store and Task Queue. One Redis transaction can't span two servers, so the code can't update the Task and record the work in one atomic step, which no real outside system would allow either.
 

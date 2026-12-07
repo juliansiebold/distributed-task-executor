@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="620" viewBox="0 0 1060 620" role="img" aria-label="The API Listener, Workers and Watchdog never talk to each other. Each of them calls the Task Queue and the State Store, which run in one fakeredis server. The Task Runner inside each Worker does its work in the Task Sink, a second fakeredis server. The dashboard reads the State Store.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="620" viewBox="0 0 1060 620" role="img" aria-label="The API Listener, Workers and Watchdog never talk to each other. Each of them calls the Task Queue and the State Store, which run in one fakeredis server. The Task Runner inside each Worker does its work in the Task Sink, a second fakeredis server. The dashboard reads the State Store, and can kill a Worker or cut it off.">
   <style>
     svg { --bg: #f6f8f9; --surface: #ffffff; --fg: #1b2a33; --muted: #53656f; --line: #c3ced4; --shared: #e6edf0; --recover: #b3401f; font-family: system-ui, sans-serif; }
     @media (prefers-color-scheme: dark) {
@@ -42,13 +42,15 @@
   <text class="name" x="285" y="145" text-anchor="middle">API Listener</text>
 
   <rect class="box" x="220" y="390" width="130" height="60" rx="4"/>
-  <text class="name" x="285" y="425" text-anchor="middle">Dashboard</text>
+  <text class="name" x="285" y="416" text-anchor="middle">Dashboard</text>
+  <text class="note" x="285" y="436" text-anchor="middle">kills, cuts off</text>
 
   <rect class="box" x="866" y="111" width="150" height="275" rx="4"/>
   <rect class="box" x="858" y="103" width="150" height="275" rx="4"/>
   <rect class="box" x="850" y="95" width="150" height="275" rx="4"/>
   <text class="name" x="925" y="128" text-anchor="middle">Worker</text>
   <text class="note" x="925" y="147" text-anchor="middle">several of them</text>
+  <text class="label r" x="925" y="170" text-anchor="middle">may be killed or cut off</text>
   <rect class="inner" x="866" y="190" width="118" height="60" rx="4"/>
   <text class="label" x="925" y="216" text-anchor="middle">Task Runner</text>
   <text class="note" x="925" y="235" text-anchor="middle">does the work</text>
