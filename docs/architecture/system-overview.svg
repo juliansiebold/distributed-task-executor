@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="645" viewBox="0 0 1060 645" role="img" aria-label="The API Listener, Workers and Orchestrator Watchdog never talk to each other. Each of them calls the Task Queue and the State Store, which run in one fakeredis server. The Task Runner inside each Worker does its work in the Task Sink, a second fakeredis server. The Dashboard reads the State Store, and can kill a Worker or cut it off.">
+  <style>
+    svg { --bg: #f6f8f9; --surface: #ffffff; --fg: #1b2a33; --muted: #53656f; --line: #c3ced4; --shared: #e6edf0; --recover: #b3401f; font-family: system-ui, sans-serif; }
+    @media (prefers-color-scheme: dark) {
+      svg { --bg: #11191e; --surface: #1a252b; --fg: #e3ebef; --muted: #9db0ba; --line: #40525c; --shared: #202e35; --recover: #ff9470; }
+    }
+    .box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.5; }
+    .group { fill: var(--shared); stroke: var(--line); stroke-width: 1.5; }
+    .inner { fill: var(--shared); stroke: var(--line); }
+    .flow { fill: none; stroke: var(--fg); stroke-width: 1.5; }
+    .flow.demo { stroke-dasharray: 6 4; }
+    .flow.r, .box.r { stroke: var(--recover); stroke-width: 2; }
+    .head { fill: var(--fg); } .head.r { fill: var(--recover); }
+    .name { fill: var(--fg); font-size: 15px; font-weight: 600; }
+    .note { fill: var(--muted); font-size: 12.5px; }
+    .label { fill: var(--fg); font-size: 13px; }
+    .label.r { fill: var(--recover); font-weight: 500; }
+  </style>
+  <rect width="1060" height="645" fill="var(--bg)"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="head" d="M0 0 10 5 0 10z"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="head r" d="M0 0 10 5 0 10z"/></marker>
+  </defs>
+
+  <rect class="group" x="480" y="60" width="220" height="430" rx="8"/>
+  <text class="note" x="500" y="82">fakeredis server</text>
+
+  <rect class="box" x="500" y="95" width="180" height="90" rx="4"/>
+  <text class="name" x="590" y="136" text-anchor="middle">Task Queue</text>
+  <text class="note" x="590" y="157" text-anchor="middle">Task IDs only</text>
+
+  <rect class="box" x="500" y="270" width="180" height="200" rx="4"/>
+  <text class="name" x="590" y="350" text-anchor="middle">State Store</text>
+  <text class="note" x="590" y="372" text-anchor="middle">Tasks, Leases,</text>
+  <text class="note" x="590" y="389" text-anchor="middle">Crash Reports</text>
+  <text class="note" x="590" y="413" text-anchor="middle">Its clock decides expiry</text>
+
+  <rect class="box" x="20" y="105" width="110" height="70" rx="4"/>
+  <text class="name" x="75" y="137" text-anchor="middle">Client</text>
+  <text class="note" x="75" y="156" text-anchor="middle">demo or curl</text>
+
+  <rect class="box" x="220" y="105" width="130" height="70" rx="4"/>
+  <text class="name" x="285" y="145" text-anchor="middle">API Listener</text>
+
+  <rect class="box" x="220" y="390" width="130" height="60" rx="4"/>
+  <text class="name" x="285" y="425" text-anchor="middle">Dashboard</text>
+
+  <rect class="box" x="866" y="111" width="150" height="275" rx="4"/>
+  <rect class="box" x="858" y="103" width="150" height="275" rx="4"/>
+  <rect class="box" x="850" y="95" width="150" height="275" rx="4"/>
+  <text class="name" x="925" y="128" text-anchor="middle">Worker</text>
+  <text class="note" x="925" y="147" text-anchor="middle">several of them</text>
+  <text class="label r" x="925" y="170" text-anchor="middle">may be killed or cut off</text>
+  <rect class="inner" x="866" y="190" width="118" height="60" rx="4"/>
+  <text class="label" x="925" y="216" text-anchor="middle">Task Runner</text>
+  <text class="note" x="925" y="235" text-anchor="middle">does the work</text>
+
+  <rect class="box r" x="490" y="545" width="200" height="56" rx="4"/>
+  <text class="name" x="590" y="578" text-anchor="middle">Orchestrator Watchdog</text>
+
+  <path class="flow" d="M130 140H220" marker-end="url(#a)"/>
+  <text class="label" x="175" y="130" text-anchor="middle">POST /tasks</text>
+  <path class="flow" d="M350 140H500" marker-end="url(#a)"/>
+  <text class="label" x="415" y="130" text-anchor="middle">pushes Task ID</text>
+  <path class="flow" d="M285 175V310H500" marker-end="url(#a)"/>
+  <text class="label" x="385" y="300" text-anchor="middle">records the Task</text>
+  <path class="flow" d="M350 420H500" marker-end="url(#a)"/>
+  <text class="label" x="415" y="410" text-anchor="middle">reads</text>
+
+  <path class="flow" d="M850 140H680" marker-end="url(#a)"/>
+  <text class="label" x="775" y="130" text-anchor="middle">pops Task ID</text>
+  <path class="flow" d="M850 280H680" marker-end="url(#a)"/>
+  <text class="label" x="775" y="271" text-anchor="middle">claims the Task</text>
+  <path class="flow" d="M850 308H680" marker-end="url(#a)"/>
+  <text class="label" x="775" y="299" text-anchor="middle">sends Heartbeats</text>
+  <path class="flow" d="M850 336H680" marker-end="url(#a)"/>
+  <text class="label" x="775" y="327" text-anchor="middle">reports the outcome</text>
+
+  <path class="flow r" d="M590 545V470" marker-end="url(#b)"/>
+  <text class="label r" x="578" y="511" text-anchor="end">fails expired Tasks, then</text>
+  <text class="label r" x="578" y="529" text-anchor="end">retries or dead-letters them</text>
+  <path class="flow r" d="M690 573H1040V30H640V95" marker-end="url(#b)"/>
+  <text class="label r" x="840" y="21" text-anchor="middle">re-queues Task IDs</text>
+
+  <rect class="group" x="840" y="430" width="190" height="130" rx="8"/>
+  <text class="note" x="935" y="550" text-anchor="middle">second fakeredis server</text>
+  <rect class="box" x="858" y="446" width="154" height="80" rx="4"/>
+  <text class="name" x="935" y="481" text-anchor="middle">Task Sink</text>
+  <text class="note" x="935" y="501" text-anchor="middle">outside system stand-in</text>
+  <path class="flow" d="M925 250V446" marker-end="url(#a)"/>
+  <text class="label" x="915" y="408" text-anchor="end">does the work,</text>
+  <text class="label" x="915" y="424" text-anchor="end">keyed by Task ID</text>
+  <path class="flow demo" d="M285 450V615H780V360H850" marker-end="url(#a)"/>
+  <text class="label" x="300" y="605">kills or cuts off a Worker</text>
+</svg>

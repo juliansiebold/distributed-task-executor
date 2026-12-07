@@ -1,0 +1,44 @@
+# System overview
+
+Every process in the system and who talks to whom. It shows the design as decided so far, and most of it isn't built yet. The [Task sequence](task-sequence.md) shows the same parts step by step, and the [glossary](../../GLOSSARY.md) defines the terms.
+
+![The API Listener, Workers and Orchestrator Watchdog each call the Task Queue and the State Store, which run in one fakeredis server. The Task Runner inside each Worker does its work in the Task Sink, in a second fakeredis server. The Dashboard reads the State Store, and can kill a Worker or cut it off.](system-overview.svg)
+
+Each arrow starts at the process that makes the call. Orange marks the recovery path. The Worker, API Listener and Orchestrator Watchdog never call each other: everything they know about one another comes from the Task Queue and the State Store. The Task Sink runs in a separate fakeredis server, because in production it would belong to someone else.
+
+Every connection crosses the network, as it would between real machines. The Client calls the API Listener over HTTP, and every process reaches the two fakeredis servers over TCP. The Dashboard kills a Worker with `SIGKILL`. How it cuts a Worker off is open in #50.
+
+## What each part does
+
+| Part | Job | Calls |
+| --- | --- | --- |
+| **Client** | Submits a Task and gets its Task ID back | API Listener |
+| **API Listener** | Records the Task as Pending, then queues its ID | State Store, Task Queue |
+| **Worker** | Takes a Task ID, claims the Task with a Lease, runs it and reports Succeeded or Failed | Task Queue, State Store, Task Sink (through the Task Runner) |
+| **Orchestrator Watchdog** | Regularly looks for expired Leases, Failed Tasks and Tasks stuck in Pending | State Store, Task Queue |
+| **Dashboard** | Shows Tasks, Leases and Crash Reports, and has keys that kill a Worker or cut it off | State Store, Workers |
+| **Task Sink** | Receives each Task's work, and refuses work it already has for that Task ID. In the demo it stands in for an outside system | Nobody |
+| **Task Queue** | Keeps the line of waiting Task IDs | Nobody |
+| **State Store** | Holds the truth about every Task and Lease | Nobody |
+
+## Decided
+
+- The demo submits its own Tasks over HTTP.
+- Killing a Worker means `SIGKILL`, with no chance to clean up.
+- The demo can also cut a Worker off from the fakeredis server while it keeps running. Killing a Worker only shows a Worker that stops. On real machines, a Worker can lose its connection, carry on with its Task, believe it still holds its Lease, and report late.
+- Only the State Store's clock decides when a Lease expires ([ADR 005](../adr/005-state-store-clock-decides-lease-expiry.md)).
+- The demo must behave like a system on about 10 machines.
+- A Task may run more than once, because a Worker can die after doing the work but before reporting it. The system promises that a Task is never lost, not that it runs only once.
+- The outside system the Task Runner calls makes repeats harmless. The Task Runner gives it the Task ID as the key, because the Task ID stays the same across every Retry and the Attempt number doesn't.
+- When the Task Sink already has the work for a Task ID, the Task Runner treats the work as done, and the Worker reports the Task Succeeded. The work is done, whoever did it. Treating it as a failure would retry the Task until it ended in Dead Letter, although its work landed.
+- The demo includes a Task Sink, a stand-in for such an outside system, so it can show that a killed Worker's Task was carried out exactly once.
+- The Task Sink runs in its own fakeredis server, separate from the one that holds the State Store and Task Queue. One Redis transaction can't span two servers, so the code can't update the Task and record the work in one atomic step, which no real outside system would allow either.
+
+## Still open
+
+These are worked out in [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50).
+
+- What happens when each part fails?
+- How many Workers does the demo start?
+- How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
+- Does the Dashboard run as its own process?
