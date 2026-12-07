@@ -27,10 +27,11 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 - A Task may run more than once, because a Worker can die after doing the work but before reporting it. The system promises that a Task is never lost, not that it runs only once.
 - The outside system the Task Runner calls makes repeats harmless. The Task Runner gives it the Task ID as the key, because the Task ID stays the same across every Retry and the Attempt number doesn't.
 - The demo includes a stand-in for such an outside system, so it can show that a killed Worker's Task was carried out exactly once.
+- The stand-in runs in its own fakeredis server, separate from the one that holds the State Store and Task Queue. One Redis transaction can't span two servers, so the code can't update the Task and record the work in one atomic step, which no real outside system would allow either.
 
 ## Still open
 
-- What is the stand-in for the outside system called, and where does it run?
+- What is the stand-in for the outside system called?
 - How do we simulate 10 machines, and how many Workers is that?
 - Does the dashboard run as its own process?
 - What happens when each of the other processes dies?
