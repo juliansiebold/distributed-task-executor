@@ -34,7 +34,9 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 
 ## Still open
 
+These are worked out in [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50).
+
+- What happens when each part fails?
 - How many Workers does the demo start?
 - How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
 - Does the dashboard run as its own process?
-- What happens when each of the other processes dies?

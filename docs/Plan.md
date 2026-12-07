@@ -2,9 +2,9 @@
 
 ## Next step
 
-- **Issue:** [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
-- **Stage:** Grill, together with the maintainer, top down
-- **Handoff:** [handoff comment on #41](https://github.com/juliansiebold/distributed-task-executor/issues/41#issuecomment-7292366065)
+- **Issue:** [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50) Work out the failure modes of the running system
+- **Stage:** Grill, together with the maintainer, on the branch `julian/failure-modes`
+- **Handoff:** [handoff comment on #50](https://github.com/juliansiebold/distributed-task-executor/issues/50#issuecomment-7482052322)
 
 ## About this plan
 
@@ -54,6 +54,7 @@ One Task goes from `POST /tasks` to Succeeded across separate processes.
 - [#11](https://github.com/juliansiebold/distributed-task-executor/issues/11) Task state transition test suite
 - [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
 - [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
+- [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50) Work out the failure modes of the running system
 - [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
 - [#49](https://github.com/juliansiebold/distributed-task-executor/issues/49) Measure test coverage and test quality
 - [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
