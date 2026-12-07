@@ -7,65 +7,70 @@ sequenceDiagram
     autonumber
     actor Client
     participant Listener as API Listener
-    participant DB as State Store
+    participant Store as State Store
     participant Queue as Task Queue
     participant Orch as Orchestrator Watchdog
     participant Worker
+    participant Sink as Task Sink
 
-    %% Task Submission Phase
+    %% Submission
     rect rgb(240, 244, 248)
-    note over Client, Queue: 1. Submission & Ingestion Phase
+    note over Client, Queue: 1. Submission
     Client->>Listener: POST /tasks (Task Payload)
     activate Listener
-    Listener->>DB: Write Task (status = "Pending")
+    Listener->>Store: Add Task (Pending)
     Listener->>Queue: Push Task ID
-    Listener-->>Client: 202 Accepted (returns task_id)
+    Listener-->>Client: 202 Accepted (Task ID)
     deactivate Listener
     end
 
-    %% Dispatch & Execution Phase
+    %% Claim and execution
     rect rgb(245, 248, 240)
-    note over Queue, Worker: 2. Claim & Execution Phase
-    Worker->>Queue: Pop Next Task ID
+    note over Queue, Sink: 2. Claim and execution
+    Worker->>Queue: Pop next Task ID
     activate Worker
-    Queue-->>Worker: Return Task ID
-    Worker->>DB: Acquire Lease (status = "Running", assigned_worker = worker_id, lease_ttl)
-    
-    loop Heartbeat Loop (Every N seconds)
-        Worker->>DB: Send Heartbeat (extend lease_ttl)
+    Queue-->>Worker: Task ID
+    Worker->>Store: Claim Task (Running), get Lease (Task ID, Worker ID, Attempt)
+
+    loop Every Heartbeat interval
+        Worker->>Store: Heartbeat (renew Lease for its TTL)
     end
 
-    Worker->>Worker: Execute Task Logic
-    
-    alt Worker still holds the Lease
-        alt Successful Completion
-            Worker->>DB: Update Task (status = "Succeeded", result_data) and release Lease
-        else Task Runtime Error
-            Worker->>DB: Update Task (status = "Failed", error_details) and release Lease
+    Worker->>Sink: Task Runner does the work, keyed by Task ID
+    alt Work is new
+        Sink-->>Worker: Work applied
+    else Task Sink already has the work, from an earlier Attempt
+        Sink-->>Worker: Already there, so the work is done
+    end
+
+    alt Lease still valid
+        alt Work done
+            Worker->>Store: Report outcome (Succeeded) and release Lease
+        else Task Runner failed
+            Worker->>Store: Report outcome (Failed) and release Lease
         end
-    else Lease was lost
-        Worker->>DB: Report rejected, Task unchanged, late report kept in Crash Report
+    else Lease lost: expired, or Attempt no longer current
+        Worker->>Store: Report refused, Task unchanged, report kept in Crash Report
     end
     deactivate Worker
     end
 
-    %% Fault Recovery / Timeout Sweep
+    %% Recovery
     rect rgb(253, 242, 242)
-    note over Orch, DB: 3. Resilience & Sweep Phase (Watchdog Loop)
-    loop Periodic Health Sweep (e.g., every 10s)
-        Orch->>DB: Query Tasks where status = "Running" AND lease_ttl expired
-        Orch->>DB: Mark each expired Task (status = "Failed") and save a Crash Report
+    note over Orch, Store: 3. Recovery (Orchestrator Watchdog sweep)
+    loop Every sweep interval
+        Orch->>Store: Find Running Tasks whose Lease expired, by the State Store's clock
+        Orch->>Store: Mark each one Failed and save a Crash Report
 
-        Orch->>DB: Query Tasks where status = "Failed"
-        Orch->>DB: Check retry_count < retry_limit
-        alt Retries Available
-            Orch->>DB: Retry Task (status = "Pending", retry_count + 1)
+        Orch->>Store: Find Failed Tasks
+        alt Retry count below Retry limit
+            Orch->>Store: Retry Task (Pending, Retry count + 1)
             Orch->>Queue: Re-queue Task ID
-        else Retry Limit Reached
-            Orch->>DB: Mark Task (status = "Dead Letter")
+        else Retry limit reached
+            Orch->>Store: Mark Task Dead Letter
         end
 
-        Orch->>DB: Query Tasks stuck in status = "Pending" past the time limit
+        Orch->>Store: Find Tasks stuck in Pending past the time limit
         Orch->>Queue: Re-queue Task ID
     end
     end

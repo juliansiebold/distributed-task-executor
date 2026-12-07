@@ -25,6 +25,10 @@ _Avoid_: Executor, node, consumer
 The periodic overseer that fails Tasks whose Lease has expired and decides whether each Failed Task is retried or sent to Dead Letter.
 _Avoid_: Orchestrator (alone), monitor, supervisor
 
+**Dashboard**:
+The live view of the demo, showing Tasks, Leases and Crash Reports, from which a Worker can be killed or cut off.
+_Avoid_: UI, console, monitor
+
 **Task Queue**:
 The ordered line of Task IDs waiting to be claimed by a Worker. It holds references to Tasks, never their state.
 _Avoid_: Queue (alone), dispatcher, broker
@@ -34,7 +38,7 @@ The system of record for each Task's current state and Lease.
 _Avoid_: Database, DB, repository
 
 **Task Sink**:
-The outside system where a Task's work lands, for example a payment provider or a mail service. It refuses work it has already received for the same Task ID, so a Task that runs again does no harm.
+The outside system where a Task's work lands, which knows each piece of work by its Task ID, for example a payment provider or a mail service.
 _Avoid_: Output, results store, target
 
 ### Task
