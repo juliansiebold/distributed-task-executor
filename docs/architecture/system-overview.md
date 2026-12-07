@@ -23,6 +23,7 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 
 - The demo submits its own Tasks over HTTP.
 - Killing a Worker means `SIGKILL`, with no chance to clean up.
+- The demo can also cut a Worker off from the fakeredis server while it keeps running. Killing a Worker only shows a Worker that stops. On real machines, a Worker can lose its connection, carry on with its Task, believe it still holds its Lease, and report late.
 - Only the State Store's clock decides when a Lease expires ([ADR 005](../adr/005-state-store-clock-decides-lease-expiry.md)).
 - The demo must behave like a system on about 10 machines.
 - A Task may run more than once, because a Worker can die after doing the work but before reporting it. The system promises that a Task is never lost, not that it runs only once.
@@ -32,6 +33,7 @@ Each arrow starts at the process that makes the call. Orange marks the recovery 
 
 ## Still open
 
-- How do we simulate 10 machines, and how many Workers is that?
+- How many Workers does the demo start?
+- How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
 - Does the dashboard run as its own process?
 - What happens when each of the other processes dies?
