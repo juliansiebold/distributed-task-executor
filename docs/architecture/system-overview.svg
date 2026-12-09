@@ -59,11 +59,12 @@
   <text class="name" x="590" y="578" text-anchor="middle">Orchestrator Watchdog</text>
 
   <path class="flow" d="M130 140H220" marker-end="url(#a)"/>
-  <text class="label" x="175" y="130" text-anchor="middle">POST /tasks</text>
+  <text class="label" x="175" y="82" text-anchor="middle">POST /tasks</text>
+  <text class="label" x="175" y="98" text-anchor="middle">GET /tasks/{id}</text>
   <path class="flow" d="M350 140H500" marker-end="url(#a)"/>
   <text class="label" x="415" y="130" text-anchor="middle">pushes Task ID</text>
   <path class="flow" d="M285 175V310H500" marker-end="url(#a)"/>
-  <text class="label" x="385" y="300" text-anchor="middle">records the Task</text>
+  <text class="label" x="385" y="300" text-anchor="middle">records and reads Tasks</text>
   <path class="flow" d="M350 420H500" marker-end="url(#a)"/>
   <text class="label" x="415" y="410" text-anchor="middle">reads</text>
 

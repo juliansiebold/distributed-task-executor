@@ -51,7 +51,7 @@ We will use `fakeredis` to back both the Task Queue and the State Store in this 
 #### Negative Consequences & Mitigations
 
 * **In-Memory Volatility:** Data does not persist across application restarts.
-* *Mitigation:* Acceptable for a showcase codebase. Test scripts can seed initial state as needed.
+* *Mitigation:* Acceptable for a showcase codebase. Test scripts can seed initial state as needed. When the fakeredis server dies mid-demo, Tasks whose IDs the Client already has are lost too. The demo points this out rather than closing it, and the [system overview](../architecture/system-overview.md) says what a real system would do (decided in #50).
 
 
 * **Cross-Process Memory Boundaries:** By default, standard `fakeredis` instances exist within a single Python process memory space.
