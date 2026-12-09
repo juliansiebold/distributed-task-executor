@@ -7,7 +7,7 @@ A system that accepts Tasks from Clients and executes them on a pool of Workers,
 ### Participants
 
 **Client**:
-The person or thing that submits a Task and receives its Task ID.
+The person or thing that submits a Task, receives its Task ID, and asks for the Task by that ID.
 _Avoid_: Caller, creator, user, submitter
 
 **Client ID**:

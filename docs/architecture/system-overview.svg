@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="645" viewBox="0 0 1060 645" role="img" aria-label="The API Listener, Workers and Orchestrator Watchdog never talk to each other. Each of them calls the Task Queue and the State Store, which run in one fakeredis server. The Task Runner inside each Worker does its work in the Task Sink, a second fakeredis server. The Dashboard reads the State Store, and can kill a Worker or cut it off.">
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="645" viewBox="0 0 1060 645" role="img" aria-label="The Client submits Tasks to the API Listener and reads them back by Task ID. The API Listener, Workers and Orchestrator Watchdog never talk to each other. Each of them calls the Task Queue and the State Store, which run in one fakeredis server. The Task Runner inside each Worker does its work in the Task Sink, a second fakeredis server. The Dashboard reads the State Store, and can kill a Worker or cut it off.">
   <style>
     svg { --bg: #f6f8f9; --surface: #ffffff; --fg: #1b2a33; --muted: #53656f; --line: #c3ced4; --shared: #e6edf0; --recover: #b3401f; font-family: system-ui, sans-serif; }
     @media (prefers-color-scheme: dark) {
@@ -35,9 +35,9 @@
   <text class="note" x="590" y="389" text-anchor="middle">Crash Reports</text>
   <text class="note" x="590" y="413" text-anchor="middle">Its clock decides expiry</text>
 
-  <rect class="box" x="20" y="105" width="110" height="70" rx="4"/>
-  <text class="name" x="75" y="137" text-anchor="middle">Client</text>
-  <text class="note" x="75" y="156" text-anchor="middle">demo or curl</text>
+  <rect class="box" x="12" y="105" width="108" height="70" rx="4"/>
+  <text class="name" x="66" y="137" text-anchor="middle">Client</text>
+  <text class="note" x="66" y="156" text-anchor="middle">demo or curl</text>
 
   <rect class="box" x="220" y="105" width="130" height="70" rx="4"/>
   <text class="name" x="285" y="145" text-anchor="middle">API Listener</text>
@@ -58,9 +58,9 @@
   <rect class="box r" x="490" y="545" width="200" height="56" rx="4"/>
   <text class="name" x="590" y="578" text-anchor="middle">Orchestrator Watchdog</text>
 
-  <path class="flow" d="M130 140H220" marker-end="url(#a)"/>
-  <text class="label" x="175" y="82" text-anchor="middle">POST /tasks</text>
-  <text class="label" x="175" y="98" text-anchor="middle">GET /tasks/{id}</text>
+  <path class="flow" d="M120 140H220" marker-end="url(#a)"/>
+  <text class="label" x="170" y="130" text-anchor="middle" style="font-size:12px">POST /tasks</text>
+  <text class="label" x="170" y="158" text-anchor="middle" style="font-size:12px">GET /tasks/{id}</text>
   <path class="flow" d="M350 140H500" marker-end="url(#a)"/>
   <text class="label" x="415" y="130" text-anchor="middle">pushes Task ID</text>
   <path class="flow" d="M285 175V310H500" marker-end="url(#a)"/>
