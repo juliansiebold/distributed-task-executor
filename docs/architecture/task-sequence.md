@@ -1,6 +1,6 @@
 # Task sequence
 
-One Task from submission to its outcome, including what happens when a Worker stops responding. For the parts and how they connect, see the [system overview](system-overview.md). Terms are defined in the [glossary](../../GLOSSARY.md).
+One Task from submission to its outcome, including what happens when a Worker stops responding, and how the Client reads it back. For the parts and how they connect, see the [system overview](system-overview.md). Terms are defined in the [glossary](../../GLOSSARY.md).
 
 ```mermaid
 sequenceDiagram
@@ -73,5 +73,19 @@ sequenceDiagram
         Orch->>Store: Find Tasks stuck in Pending past the time limit
         Orch->>Queue: Re-queue Task ID
     end
+    end
+
+    %% Reading a Task
+    rect rgb(244, 240, 248)
+    note over Client, Store: 4. Reading a Task
+    Client->>Listener: GET /tasks/{id}
+    activate Listener
+    Listener->>Store: Get Task
+    alt Task found
+        Listener-->>Client: 200 OK (Task and its state)
+    else No such Task: never submitted, or lost with the server
+        Listener-->>Client: 404 Not Found
+    end
+    deactivate Listener
     end
 ```

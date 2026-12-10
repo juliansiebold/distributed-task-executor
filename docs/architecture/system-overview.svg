@@ -15,6 +15,7 @@
     .note { fill: var(--muted); font-size: 12.5px; }
     .label { fill: var(--fg); font-size: 13px; }
     .label.r { fill: var(--recover); font-weight: 500; }
+    .label.s { font-size: 12px; }
   </style>
   <rect width="1060" height="645" fill="var(--bg)"/>
   <defs>
@@ -59,8 +60,8 @@
   <text class="name" x="590" y="578" text-anchor="middle">Orchestrator Watchdog</text>
 
   <path class="flow" d="M120 140H220" marker-end="url(#a)"/>
-  <text class="label" x="170" y="130" text-anchor="middle" style="font-size:12px">POST /tasks</text>
-  <text class="label" x="170" y="158" text-anchor="middle" style="font-size:12px">GET /tasks/{id}</text>
+  <text class="label s" x="170" y="130" text-anchor="middle">POST /tasks</text>
+  <text class="label s" x="170" y="158" text-anchor="middle">GET /tasks/{id}</text>
   <path class="flow" d="M350 140H500" marker-end="url(#a)"/>
   <text class="label" x="415" y="130" text-anchor="middle">pushes Task ID</text>
   <path class="flow" d="M285 175V310H500" marker-end="url(#a)"/>

@@ -14,7 +14,7 @@ _Avoid_: Caller, creator, user, submitter
 The identifier of the Client that submitted a Task.
 
 **API Listener**:
-The entry point that accepts a submitted Task, records it and places it on the Task Queue.
+The entry point that accepts a submitted Task, records it and places it on the Task Queue. It also answers a Client asking for a Task by its Task ID, from the State Store.
 _Avoid_: Server, gateway, ingestion service
 
 **Worker**:

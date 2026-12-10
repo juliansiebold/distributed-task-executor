@@ -34,14 +34,16 @@ Every connection crosses the network, as it would between real machines. The Cli
 - The demo includes a Task Sink, a stand-in for such an outside system, so it can show that a killed Worker's Task was carried out exactly once.
 - The Task Sink runs in its own fakeredis server, separate from the one that holds the State Store and Task Queue. One Redis transaction can't span two servers, so the code can't update the Task and record the work in one atomic step, which no real outside system would allow either.
 - The Client can read a Task by its ID, not only submit it. Without a read path, a Client can't find out that its Task was lost.
-- When the fakeredis server with the State Store and Task Queue dies, every Task record is lost for good, even when the Client already has its Task ID. Asking for a Task by its ID then finds nothing, even for a Task that Succeeded. Work that already reached the Task Sink still stands; every other Task is lost. The State Store is the source of truth: the Task Queue could be rebuilt from it, but nothing can rebuild the State Store, and the Task Sink only knows which Task IDs have work done. A Worker that finishes afterwards is refused, because a report never creates a Task, so its work stays in the Task Sink under a Task ID the system no longer knows. The demo points this gap out instead of closing it, because closing it would mean real Redis. fakeredis can't write to disk: its `SAVE` and `BGSAVE` only update a timestamp.
+- When the fakeredis server with the State Store and Task Queue dies, every Task record is lost for good, even when the Client already has its Task ID. Asking for a Task by its ID then finds nothing, even for a Task that Succeeded. The Task Sink keeps only the work already done. The State Store is the source of truth: the Task Queue could be rebuilt from it, but nothing can rebuild the State Store, and the Task Sink only knows which Task IDs have work done. A Worker that finishes afterwards is refused, because its Lease is gone too (`LeaseLost`), so its work stays in the Task Sink under a Task ID the system no longer knows. The demo points this gap out instead of closing it. Closing it with durable writes would mean real Redis. fakeredis can't write to disk: its `SAVE` and `BGSAVE` only update a timestamp.
 - A real system would close the gap in one of two ways, or both. The API Listener replies only once the write survives a crash, by syncing to disk on every write or waiting for a replica, at the cost of latency. Or the Client resubmits a Task it can't find, with a key of its own, so the repeat is harmless. That only works if the Task Sink sees the same key for the repeat, which depends on who creates the Task ID (still open, below).
+- The rules in the `StateStore` port's docstring, such as "Tasks are never deleted" and "every expired Lease has one Crash Report", hold only while that server lives.
 
 ## Still open
 
 These are worked out in [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50).
 
-- What happens when each part fails?
+- What happens when each of the other parts fails: the Task Sink's server, the API Listener, a Worker, the Orchestrator Watchdog and the Dashboard?
+- Where does a late report go when the server restarted empty, so there is no Crash Report to add it to?
 - How many Workers does the demo start?
 - How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
 - Does the Dashboard run as its own process?
