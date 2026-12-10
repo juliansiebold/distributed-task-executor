@@ -12,8 +12,8 @@ Every connection crosses the network, as it would between real machines. The Cli
 
 | Part | Job | Calls |
 | --- | --- | --- |
-| **Client** | Submits a Task, gets its Task ID back, and asks for the Task by its ID | API Listener |
-| **API Listener** | Records the Task as Pending, then queues its ID. Answers a Client asking for a Task from the State Store | State Store, Task Queue |
+| **Client** | Submits a Task under a Task ID it chooses, and asks for the Task by that ID | API Listener |
+| **API Listener** | Records the Task as Pending, then queues its ID. Tells a retry from a conflict. Answers a Client asking for a Task from the State Store | State Store, Task Queue |
 | **Worker** | Takes a Task ID, claims the Task with a Lease, runs it and reports Succeeded or Failed | Task Queue, State Store, Task Sink (through the Task Runner) |
 | **Orchestrator Watchdog** | Regularly looks for expired Leases, Failed Tasks and Tasks stuck in Pending | State Store, Task Queue |
 | **Dashboard** | Shows Tasks, Leases and Crash Reports, and has keys that kill a Worker or cut it off | State Store, Workers |
@@ -35,8 +35,12 @@ Every connection crosses the network, as it would between real machines. The Cli
 - The Task Sink runs in its own fakeredis server, separate from the one that holds the State Store and Task Queue. One Redis transaction can't span two servers, so the code can't update the Task and record the work in one atomic step, which no real outside system would allow either.
 - The Client can read a Task by its ID, not only submit it. Without a read path, a Client can't find out that its Task was lost.
 - When the fakeredis server with the State Store and Task Queue dies, every Task record is lost for good, even when the Client already has its Task ID. Asking for a Task by its ID then finds nothing, even for a Task that Succeeded. The Task Sink keeps only the work already done. The State Store is the source of truth: the Task Queue could be rebuilt from it, but nothing can rebuild the State Store, and the Task Sink only knows which Task IDs have work done. A Worker that finishes afterwards is refused, because its Lease is gone too (`LeaseLost`), so its work stays in the Task Sink under a Task ID the system no longer knows. The demo points this gap out instead of closing it. Closing it with durable writes would mean real Redis. fakeredis can't write to disk: its `SAVE` and `BGSAVE` only update a timestamp.
-- A real system would close the gap in one of two ways, or both. The API Listener replies only once the write survives a crash, by syncing to disk on every write or waiting for a replica, at the cost of latency. Or the Client resubmits a Task it can't find, with a key of its own, so the repeat is harmless. That only works if the Task Sink sees the same key for the repeat, which depends on who creates the Task ID (still open, below).
+- A real system would close the gap in one of two ways, or both. The API Listener replies only once the write survives a crash, by syncing to disk on every write or waiting for a replica, at the cost of latency. Or the Client resubmits a Task it can't find under the same Task ID, so the Task Sink sees a repeat it already has. The showcase builds this second way (below).
 - The rules in the `StateStore` port's docstring, such as "Tasks are never deleted" and "every expired Lease has one Crash Report", hold only while that server lives.
+
+- The Client chooses the Task ID and submits with `PUT /tasks/{id}`. An idempotency key only works if it exists before the first attempt and stays with whoever retries, and only the Client is there for both. If the API Listener created the Task ID, a resubmit would get a new one, and the Task Sink would take it for new work. `PUT` tells callers in HTTP terms that repeating the request is safe, which the API Listener must then keep true.
+- The API Listener stores a hash of the Task Payload with the Task, and computes it itself from a canonical form of the parsed Task Payload, never trusting a hash from the Client. Two Task Payloads that mean the same, written with different key order or spacing, get the same hash. When the Task ID is already stored, the same hash means a retry, answered `202 Accepted` like the first time, and a different hash means a conflict, answered `409 Conflict`. Adding the Task, or comparing it with the stored one, is one atomic step.
+- The showcase has no Client identity and no authentication, so Task IDs are shared by every Client. Two Clients that pick the same Task ID get a conflict, or a retry if their Task Payloads are the same. Clients should choose IDs that don't collide, such as UUIDs. A real system would scope Task IDs per Client.
 
 ## Still open
 
@@ -47,5 +51,4 @@ These are worked out in [#50](https://github.com/juliansiebold/distributed-task-
 - How many Workers does the demo start?
 - How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
 - Does the Dashboard run as its own process?
-- Who creates the Task ID: the Client or the API Listener? The Task Sink knows work by its Task ID, so a resubmitted Task with a new Task ID would look like new work.
 - Does the Client send an ID that follows its request across every process, for tracing (see [#22](https://github.com/juliansiebold/distributed-task-executor/issues/22))?

@@ -46,7 +46,7 @@ The build starts with one thin end-to-end slice and then adds failure paths, so 
 
 ### 1. Hexagon and first Task end to end
 
-One Task goes from `POST /tasks` to Succeeded across separate processes.
+One Task goes from `PUT /tasks/{id}` to Succeeded across separate processes.
 
 - [#16](https://github.com/juliansiebold/distributed-task-executor/issues/16) Restructure into one package with a working entry point
 - [#7](https://github.com/juliansiebold/distributed-task-executor/issues/7) Complete the Task lifecycle
