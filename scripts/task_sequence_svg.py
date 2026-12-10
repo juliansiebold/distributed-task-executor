@@ -61,8 +61,9 @@ MARKERS = """\
   </defs>"""
 
 DESCRIPTION = (
-    "Sequence of one Task in four phases. 1, Submission: the Client posts a Task to the API Listener, "
-    "which adds it to the State Store as Pending, pushes its Task ID to the Task Queue and returns 202 Accepted with the Task ID. "
+    "Sequence of one Task in four phases. 1, Submission: the Client puts a Task to the API Listener under a Task ID it chooses. "
+    "The API Listener adds it to the State Store as Pending with the Task Payload's hash. For a new Task ID it pushes the Task ID "
+    "to the Task Queue and returns 202 Accepted; a retry with the same hash also gets 202 Accepted, and a different hash gets 409 Conflict. "
     "2, Claim and execution: a Worker pops the Task ID, claims the Task with a Lease, sends Heartbeats, and its Task Runner does the work "
     "in the Task Sink keyed by Task ID; work the Task Sink already has counts as done. With its Lease still valid, the Worker reports "
     "Succeeded or Failed and releases the Lease; with its Lease lost, the report is refused and kept in the Crash Report. "
@@ -156,10 +157,16 @@ class Sequence:
 
 def draw_task_sequence(s: Sequence) -> None:
     s.section("1. Submission")
-    s.call("Client", "API Listener", "POST /tasks", "(Task Payload)")
-    s.call("API Listener", "State Store", "Add Task (Pending)")
+    s.call("Client", "API Listener", "PUT /tasks/{id}", "(Task Payload)")
+    s.call("API Listener", "State Store", "Add Task (Pending) and the", "Task Payload's hash, if new")
+    s.open("alt", "New Task ID", 20, 600)
     s.call("API Listener", "Task Queue", "Push Task ID")
     s.reply("API Listener", "Client", "202 Accepted (Task ID)")
+    s.otherwise("Task ID stored, same hash: a retry")
+    s.reply("API Listener", "Client", "202 Accepted (Task ID)")
+    s.otherwise("Task ID stored, different hash: a conflict")
+    s.reply("API Listener", "Client", "409 Conflict")
+    s.close()
 
     s.section("2. Claim and execution")
     s.call("Worker", "Task Queue", "Pop next Task ID")

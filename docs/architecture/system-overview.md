@@ -42,11 +42,13 @@ Every connection crosses the network, as it would between real machines. The Cli
 - The API Listener stores a hash of the Task Payload with the Task, and computes it itself from a canonical form of the parsed Task Payload, never trusting a hash from the Client. Two Task Payloads that mean the same, written with different key order or spacing, get the same hash. When the Task ID is already stored, the same hash means a retry, answered `202 Accepted` like the first time, and a different hash means a conflict, answered `409 Conflict`. Adding the Task, or comparing it with the stored one, is one atomic step.
 - The showcase has no Client identity and no authentication, so Task IDs are shared by every Client. Two Clients that pick the same Task ID get a conflict, or a retry if their Task Payloads are the same. Clients should choose IDs that don't collide, such as UUIDs. A real system would scope Task IDs per Client.
 
+- The Orchestrator Watchdog keeps no state of its own: Leases and their expiry live in the State Store. When it dies and starts again, it finds the expired Leases and recovers their Tasks, so nothing is lost. While it is down, recovery stops: a cut-off Worker's Task stays Running, and nothing notices. Restarting it and alerting on its silence belong outside it, to a process supervisor and the Observability component (#54).
+
 ## Still open
 
 These are worked out in [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50).
 
-- What happens when each of the other parts fails: the Task Sink's server, the API Listener, a Worker, the Orchestrator Watchdog and the Dashboard?
+- What happens when each of the other parts fails: the Task Sink's server, the API Listener, a Worker and the Dashboard? And who restarts the Orchestrator Watchdog in the showcase?
 - Where does a late report go when the server restarted empty, so there is no Crash Report to add it to?
 - How many Workers does the demo start?
 - How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
