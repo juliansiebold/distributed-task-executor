@@ -2,8 +2,9 @@
 
 ## Next step
 
-- **Issue:** [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50) Work out the failure modes of the running system
-- **Stage:** Review the PR from the branch `julian/failure-modes`
+- **Issue:** [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) Map Tasks to and from storage
+- **Stage:** Grill, one short question about the Client ID, then Implement
+- **Handoff:** [handoff comment on #6](https://github.com/juliansiebold/distributed-task-executor/issues/6#issuecomment-7649296387)
 
 ## About this plan
 
@@ -102,7 +103,7 @@ Updated at every handoff to the next issue, together with "Next step". It counts
 
 | Date | Done | Left | Pace | MVP expected |
 | --- | --- | --- | --- | --- |
-| 2026-12-12 | 6 | 15 | 6 issues in 40 days | Late March 2027 |
+| 2026-12-12 | 7 | 14 | 7 issues in 40 days | Early March 2027 |
 
 The date assumes the same pace for the issues left. It's a placeholder until #6 and #3 are done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold.
 

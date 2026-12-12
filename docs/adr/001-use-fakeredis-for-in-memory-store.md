@@ -6,7 +6,7 @@
 
 > **Amendment (November 2, 2026):** The State Store and Task Queue are to sit behind ports (in progress, see #10), so their implementations can be replaced. `fakeredis` remains the adapter for local tests and the demo, which runs it in server mode so separate processes share one store. Only that adapter uses `redis-py` and Redis primitives; services depend on the ports. Where this ADR says services call `redis-py` directly, or that only a connection string changes, this amendment takes precedence. This project is now described as a showcase codebase rather than a proof-of-concept, and the wording below was updated to match.
 
-> **Amendment (December 9, 2026):** Losing the fakeredis server that holds the State Store and Task Queue loses every Task record, including Tasks whose IDs the Client already has. The demo points this out rather than closing it, and the [system overview](../architecture/system-overview.md) says what a real system would do (decided in #50).
+> **Amendment (December 9, 2026):** Losing the fakeredis server that holds the State Store and Task Queue loses every Task, including those whose IDs the Client already has. The demo points this out rather than closing it, and the [system overview](../architecture/system-overview.md) says what a real system would do (decided in #50).
 
 ---
 
