@@ -6,7 +6,7 @@ Every process in the system and who talks to whom. It shows the design as decide
 
 Each arrow starts at the process that makes the call. Orange marks the recovery path. The Worker, API Listener and Orchestrator Watchdog never call each other: everything they know about one another comes from the Task Queue and the State Store. The Task Sink runs in a separate fakeredis server, because in production it would belong to someone else.
 
-Every connection crosses the network, as it would between real machines. The Client calls the API Listener over HTTP, and every process reaches the two fakeredis servers over TCP. The Dashboard kills a Worker with `SIGKILL`. How it cuts a Worker off is open in #50.
+Every connection crosses the network, as it would between real machines. The Client calls the API Listener over HTTP, and every process reaches the two fakeredis servers over TCP. The Dashboard kills a Worker with `SIGKILL`. How it cuts a Worker off is open in [#17](https://github.com/juliansiebold/distributed-task-executor/issues/17).
 
 ## What each part does
 
@@ -46,11 +46,17 @@ Every connection crosses the network, as it would between real machines. The Cli
 
 ## Still open
 
-These are worked out in [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50).
+Each question is settled in the issue that builds the part, just before building it.
 
-- What happens when each of the other parts fails: the Task Sink's server, the API Listener, a Worker and the Dashboard? And who restarts the Orchestrator Watchdog in the showcase?
-- Where does a late report go when the server restarted empty, so there is no Crash Report to add it to?
-- How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
-- Does the Client send an ID that follows its request across every process, for tracing (see [#22](https://github.com/juliansiebold/distributed-task-executor/issues/22))?
+| Question | Issue |
+| --- | --- |
+| What happens when the API Listener fails? | [#12](https://github.com/juliansiebold/distributed-task-executor/issues/12) |
+| What happens when a Worker or the Task Sink's server fails? | [#13](https://github.com/juliansiebold/distributed-task-executor/issues/13) |
+| Does "a Task may run more than once" or "the Task Sink runs in its own server" need an ADR? | [#13](https://github.com/juliansiebold/distributed-task-executor/issues/13) |
+| What is left half-done when the Orchestrator Watchdog dies in the middle of a sweep? | [#14](https://github.com/juliansiebold/distributed-task-executor/issues/14) |
+| How does the demo cut a Worker off, and does it cut it off from the Task Sink as well? | [#17](https://github.com/juliansiebold/distributed-task-executor/issues/17) |
+| Where does a late report go when the server restarted empty, so there is no Crash Report to add it to? | [#18](https://github.com/juliansiebold/distributed-task-executor/issues/18) |
+| What happens when the Dashboard fails or closes, does it run as its own process, and does anything restart dead parts? | [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) |
+| Does the Client send an ID that follows its request across every process, for tracing? | [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54) |
 
-The Dashboard isn't designed yet. Its own questions, such as whether it runs as its own process and what closing it does to the demo, belong to [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20), which also sets the demo at three Workers.
+The demo starts three Workers ([#20](https://github.com/juliansiebold/distributed-task-executor/issues/20)).

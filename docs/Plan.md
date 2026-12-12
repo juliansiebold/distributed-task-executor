@@ -3,8 +3,7 @@
 ## Next step
 
 - **Issue:** [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50) Work out the failure modes of the running system
-- **Stage:** Grill, together with the maintainer, on the branch `julian/failure-modes`
-- **Handoff:** [handoff comment on #50](https://github.com/juliansiebold/distributed-task-executor/issues/50#issuecomment-7482052322)
+- **Stage:** Review the PR from the branch `julian/failure-modes`
 
 ## About this plan
 
@@ -44,9 +43,11 @@ Each layer may import only the layers below it. `services` and `adapters` may no
 
 The build starts with one thin end-to-end slice and then adds failure paths, so the system can be demonstrated early and mistakes in the ports appear before much depends on them. Issues are listed in build order.
 
+Design only what the next issue needs, then build it. Questions about a part that doesn't exist yet wait in the issue that builds it.
+
 ### 1. Hexagon and first Task end to end
 
-One Task goes from `PUT /tasks/{id}` to Succeeded across separate processes.
+One Task goes from `PUT /tasks/{id}` to Succeeded across separate processes. That works once #13 is done. The CI checks and test quality come after it, so a running Task comes first.
 
 - [#16](https://github.com/juliansiebold/distributed-task-executor/issues/16) Restructure into one package with a working entry point
 - [#7](https://github.com/juliansiebold/distributed-task-executor/issues/7) Complete the Task lifecycle
@@ -55,14 +56,14 @@ One Task goes from `PUT /tasks/{id}` to Succeeded across separate processes.
 - [#10](https://github.com/juliansiebold/distributed-task-executor/issues/10) Define State Store and Task Queue ports
 - [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50) Work out the failure modes of the running system
-- [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
-- [#49](https://github.com/juliansiebold/distributed-task-executor/issues/49) Measure test coverage and test quality
-- [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
-- [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
 - [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) Map Tasks to and from storage
+- [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
+- [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
 - [#5](https://github.com/juliansiebold/distributed-task-executor/issues/5) Wire adapters at startup
 - [#12](https://github.com/juliansiebold/distributed-task-executor/issues/12) API Listener
 - [#13](https://github.com/juliansiebold/distributed-task-executor/issues/13) Worker
+- [#43](https://github.com/juliansiebold/distributed-task-executor/issues/43) Add lint, format, type and link checks to CI, and require it to pass
+- [#49](https://github.com/juliansiebold/distributed-task-executor/issues/49) Measure test coverage and test quality
 
 ### 2. Recovery
 
@@ -80,7 +81,7 @@ The headline moment, and the proof behind it.
 - [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) demo command and dashboard
 - [#21](https://github.com/juliansiebold/distributed-task-executor/issues/21) Chaos tests
 
-**The project is presentable at the end of this milestone.**
+**This is the MVP: the project is presentable at the end of this milestone.**
 
 ### 4. Observability and Worker shutdown
 
@@ -95,9 +96,15 @@ A bonus, led by the SQLite adapter because a hexagon with one adapter proves not
 - [#25](https://github.com/juliansiebold/distributed-task-executor/issues/25) Worker membership
 - [#26](https://github.com/juliansiebold/distributed-task-executor/issues/26) Worker concurrency limits
 
-## Time budget
+## Forecast
 
-An estimate, not a commitment: 4 to 6 weeks of evenings and weekends through milestone 4, plus about 2 more for the second wave.
+Updated at every handoff to the next issue, together with "Next step". It counts the issues in milestones 1 to 3, which make up the MVP.
+
+| Date | Done | Left | Pace | MVP expected |
+| --- | --- | --- | --- | --- |
+| 2026-12-12 | 6 | 15 | 6 issues in 40 days | Late March 2027 |
+
+The date assumes the same pace for the issues left. It's a placeholder until #6 and #3 are done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold.
 
 ## Options after the MVP
 
