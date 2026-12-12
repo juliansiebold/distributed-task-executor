@@ -50,7 +50,7 @@ These are worked out in [#50](https://github.com/juliansiebold/distributed-task-
 
 - What happens when each of the other parts fails: the Task Sink's server, the API Listener, a Worker and the Dashboard? And who restarts the Orchestrator Watchdog in the showcase?
 - Where does a late report go when the server restarted empty, so there is no Crash Report to add it to?
-- How many Workers does the demo start?
 - How does the demo cut a Worker off, and does it cut it off from the Task Sink as well?
-- Does the Dashboard run as its own process?
 - Does the Client send an ID that follows its request across every process, for tracing (see [#22](https://github.com/juliansiebold/distributed-task-executor/issues/22))?
+
+The Dashboard isn't designed yet. Its own questions, such as whether it runs as its own process and what closing it does to the demo, belong to [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20), which also sets the demo at three Workers.

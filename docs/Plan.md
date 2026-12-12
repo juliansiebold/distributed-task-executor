@@ -14,7 +14,7 @@ This is a showcase codebase: built to production standards and deliberately over
 
 Every feature is judged by whether it strengthens that moment or that code.
 
-This file holds the order and the reasoning. [Issues](https://github.com/juliansiebold/distributed-task-executor/issues) hold what to build and when each is done, and the [project board](https://github.com/users/juliansiebold/projects/1) holds status. `GLOSSARY.md` defines the terms used here.
+This file holds the order and the reasoning. [Issues](https://github.com/juliansiebold/distributed-task-executor/issues) hold what to build and when each is done, and the [project board](https://github.com/users/juliansiebold/projects/1) holds status. The [milestones page](https://github.com/juliansiebold/distributed-task-executor/milestones) shows how far each milestone is. `GLOSSARY.md` defines the terms used here.
 
 ## Target layout
 
@@ -99,6 +99,13 @@ A bonus, led by the SQLite adapter because a hexagon with one adapter proves not
 
 An estimate, not a commitment: 4 to 6 weeks of evenings and weekends through milestone 4, plus about 2 more for the second wave.
 
+## Options after the MVP
+
+Ideas that came up while designing and aren't needed for the MVP. Pick from this list to go deeper once it runs.
+
+- **Switch auto-restart off in the demo:** show what each failure looks like when nothing restarts the dead part. It adds a second outcome to build and test for every failure, and needs a key that kills the Orchestrator Watchdog. From the grill for [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50).
+- **Observability with OpenTelemetry:** [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54) follows a Task across processes and raises an alert when a part fails. It widens [#22](https://github.com/juliansiebold/distributed-task-executor/issues/22).
+
 ## Parked
 
 These are out of scope for now and have no issues, because they don't strengthen the recovery story:
@@ -109,5 +116,5 @@ These are out of scope for now and have no issues, because they don't strengthen
 Also left out on purpose:
 
 - **A code-running Task Runner:** the timer is the only adapter for now, and the port leaves room for a real one.
-- **Grafana and distributed tracing:** both would need more infrastructure.
+- **Grafana and distributed tracing:** both would need more infrastructure. #54 looks at tracing again after the MVP (see above).
 - **Docker and real Redis:** the demo runs with `uv run` on fakeredis in server mode. A real Redis later is a connection change.
