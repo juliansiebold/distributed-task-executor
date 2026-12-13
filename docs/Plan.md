@@ -48,7 +48,7 @@ Design only what the next issue needs, then build it. Questions about a part tha
 
 ### 1. Hexagon and first Task end to end
 
-One Task goes from `PUT /tasks/{id}` to Succeeded across separate processes. That works once #13 is done. The CI checks and test quality come after it, so a running Task comes first.
+One Task goes from `POST /tasks` to Succeeded across separate processes. That works once #13 is done. The CI checks and test quality come after it, so a running Task comes first.
 
 - [#16](https://github.com/juliansiebold/distributed-task-executor/issues/16) Restructure into one package with a working entry point
 - [#7](https://github.com/juliansiebold/distributed-task-executor/issues/7) Complete the Task lifecycle
