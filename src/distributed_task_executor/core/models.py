@@ -23,14 +23,12 @@ class TaskPayload:
     delay_seconds: int
 
 TaskId = UUID
-ClientId = str
 
 class Task(BaseModel):
     '''Representation of an arbitrary task to queue into the system for execution'''
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
     payload: TaskPayload
-    client_id: ClientId = Field(min_length=1)
     task_id: TaskId = Field(default_factory=uuid4, frozen=True)
     retry_count: int = Field(default=0, ge=0, strict=True)
     retry_limit: int = Field(ge=RETRY_LIMIT_MIN, le=RETRY_LIMIT_MAX, frozen=True, strict=True)
@@ -41,13 +39,12 @@ class Task(BaseModel):
             self,
             *,
             payload: TaskPayload,
-            client_id: ClientId,
             retry_limit: int = RETRY_LIMIT_DEFAULT):
         """Creates a new Task, which always starts Pending."""
         # Imported here because task_state.py imports this module.
         from distributed_task_executor.core.task_state import PendingState
 
-        super().__init__(payload=payload, client_id=client_id, retry_limit=retry_limit)
+        super().__init__(payload=payload, retry_limit=retry_limit)
         self._state = PendingState()
 
     @classmethod
@@ -57,7 +54,6 @@ class Task(BaseModel):
             state: "AbstractTaskState",
             task_id: TaskId,
             payload: TaskPayload,
-            client_id: ClientId,
             retry_count: int,
             retry_limit: int) -> Self:
         """Restores a stored Task, applying the same field rules as creating one."""
@@ -69,7 +65,6 @@ class Task(BaseModel):
             task,
             task_id=task_id,
             payload=payload,
-            client_id=client_id,
             retry_count=retry_count,
             retry_limit=retry_limit)
         task._state = state
