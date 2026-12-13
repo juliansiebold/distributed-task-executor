@@ -41,6 +41,7 @@ Every connection crosses the network, as it would between real machines. The Cli
 - **Known gap: a lost reply can run the work twice.** The API Listener stores the Task, but its reply never reaches the Client. The Client has no Task ID to ask for, so it submits again and gets a second Task with a different Task ID. Both run, and the Task Sink accepts both, because it only recognises a repeat by its Task ID. The demo points this out instead of closing it. The Task Sink still makes a Retry of one Task harmless.
 - A real system would close that gap by recognising the second submission. It would know who the Client is and compare the new submission with that Client's earlier ones. The Task Payload alone isn't enough, because a Client may want the same work done twice on purpose, so the Client also sends a key that stays the same when it submits again.
 - The showcase has no Client identity and no authentication, so anyone with a Task ID can read that Task. A Task therefore has no Client ID (decided in [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6)).
+- Tracing needs a unique request ID that follows a request across every process. It's separate from the Task ID: a refused request never gets a Task ID, and reading one Task twice is two requests. It comes with [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54).
 - The Orchestrator Watchdog keeps no state of its own: Leases and their expiry live in the State Store. When it dies and starts again, it finds the expired Leases and recovers their Tasks, so nothing is lost. While it is down, recovery stops, and nothing notices: the Task of a killed or cut-off Worker stays Running, Failed Tasks are neither Retried nor sent to Dead Letter, and Tasks stuck in Pending aren't re-queued. Restarting it and alerting on its silence belong outside it, to a process supervisor and the Observability component (#54).
 
 ## Still open
@@ -56,6 +57,6 @@ Each question is settled in the issue that builds the part, just before building
 | How does the demo cut a Worker off, and does it cut it off from the Task Sink as well? | [#17](https://github.com/juliansiebold/distributed-task-executor/issues/17) |
 | Where does a late report go when the server restarted empty, so there is no Crash Report to add it to? | [#18](https://github.com/juliansiebold/distributed-task-executor/issues/18) |
 | What happens when the Dashboard fails or closes, does it run as its own process, and does anything restart dead parts? | [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) |
-| A unique request ID will follow a request across every process, for tracing. Who creates it, and how does it travel with the Task ID through the Task Queue to the Worker? | [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54) |
+| Who creates the request ID used for tracing, and how does it travel with the Task ID through the Task Queue to the Worker? | [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54) |
 
 The demo starts three Workers ([#20](https://github.com/juliansiebold/distributed-task-executor/issues/20)).
