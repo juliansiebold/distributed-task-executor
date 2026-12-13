@@ -40,7 +40,7 @@ Every connection crosses the network, as it would between real machines. The Cli
 - The Client submits with `POST /tasks`. The API Listener creates the Task, which gets a new Task ID, and returns that ID. The Client uses it with `GET /tasks/{id}`. This replaces the decision in #50 that the Client chooses the Task ID, to keep the showcase simple (decided in [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6)).
 - **Known gap: a lost reply can run the work twice.** The API Listener stores the Task, but its reply never reaches the Client. The Client has no Task ID to ask for, so it submits again and gets a second Task with a different Task ID. Both run, and the Task Sink accepts both, because it only recognises a repeat by its Task ID. The demo points this out instead of closing it. The Task Sink still makes a Retry of one Task harmless.
 - A real system would close that gap by recognising the second submission. It would know who the Client is and compare the new submission with that Client's earlier ones. The Task Payload alone isn't enough, because a Client may want the same work done twice on purpose, so the Client also sends a key that stays the same when it submits again.
-- The showcase has no Client identity and no authentication, so anyone with a Task ID can read that Task.
+- The showcase has no Client identity and no authentication, so anyone with a Task ID can read that Task. A Task therefore has no Client ID (decided in [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6)).
 - The Orchestrator Watchdog keeps no state of its own: Leases and their expiry live in the State Store. When it dies and starts again, it finds the expired Leases and recovers their Tasks, so nothing is lost. While it is down, recovery stops, and nothing notices: the Task of a killed or cut-off Worker stays Running, Failed Tasks are neither Retried nor sent to Dead Letter, and Tasks stuck in Pending aren't re-queued. Restarting it and alerting on its silence belong outside it, to a process supervisor and the Observability component (#54).
 
 ## Still open
@@ -49,7 +49,6 @@ Each question is settled in the issue that builds the part, just before building
 
 | Question | Issue |
 | --- | --- |
-| What happens to the Client ID every Task must have today, now that the showcase has no Client identity? | [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) |
 | What happens when the API Listener fails? | [#12](https://github.com/juliansiebold/distributed-task-executor/issues/12) |
 | What happens when a Worker or the Task Sink's server fails? | [#13](https://github.com/juliansiebold/distributed-task-executor/issues/13) |
 | Does "a Task may run more than once" or "the Task Sink runs in its own server" need an ADR? | [#13](https://github.com/juliansiebold/distributed-task-executor/issues/13) |

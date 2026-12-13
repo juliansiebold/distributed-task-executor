@@ -54,7 +54,6 @@ def rehydrated_task(status: TaskStatus, retry_count: int, retry_limit: int) -> T
         state=STATES[status](),
         task_id=uuid4(),
         payload=TaskPayload(delay_seconds=1),
-        client_id="test-client",
         retry_count=retry_count,
         retry_limit=retry_limit)
 
@@ -119,7 +118,7 @@ def test_retry_count_stays_the_same_on_every_other_transition(case):
 
 
 def test_retry_limit_of_zero_sends_the_first_failure_to_dead_letter():
-    task = Task(payload=TaskPayload(delay_seconds=1), client_id="test-client", retry_limit=0)
+    task = Task(payload=TaskPayload(delay_seconds=1), retry_limit=0)
     task.start()
     task.fail()
 
@@ -146,7 +145,6 @@ class TaskLifecycle(RuleBasedStateMachine):
     def create_task(self, retry_limit):
         self.task = Task(
             payload=TaskPayload(delay_seconds=1),
-            client_id="test-client",
             retry_limit=retry_limit)
         self.task_id = self.task.task_id
         self.retry_limit = retry_limit

@@ -3,8 +3,8 @@
 ## Next step
 
 - **Issue:** [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) Map Tasks to and from storage
-- **Stage:** Grill, one short question about the Client ID, then Implement
-- **Handoff:** [handoff comment on #6](https://github.com/juliansiebold/distributed-task-executor/issues/6#issuecomment-7649296387)
+- **Stage:** Implement, on branch `julian/task-mapper`
+- **Handoff:** the post-grill comment on #6
 
 ## About this plan
 

@@ -19,7 +19,7 @@ def payload():
 
 
 def new_task(payload: TaskPayload, **data) -> Task:
-    return Task(payload=payload, client_id="test-client", **data)
+    return Task(payload=payload, **data)
 
 
 def test_new_task_starts_pending_with_no_retries_used(payload):
@@ -27,10 +27,6 @@ def test_new_task_starts_pending_with_no_retries_used(payload):
 
     assert task.state.status == TaskStatus.PENDING
     assert task.retry_count == 0
-
-
-def test_new_task_records_its_client(payload):
-    assert new_task(payload).client_id == "test-client"
 
 
 def test_new_tasks_get_different_task_ids(payload):
@@ -47,17 +43,11 @@ def test_new_task_cannot_set_fields_only_rehydrate_restores(payload, field):
         new_task(payload, **{field: values[field]})
 
 
-def test_client_id_must_not_be_empty(payload):
-    with pytest.raises(ValidationError):
-        Task(payload=payload, client_id="")
-
-
 def rehydrated_task(payload: TaskPayload, **overrides) -> Task:
     stored = {
         "state": FailedState(),
         "task_id": uuid4(),
         "payload": payload,
-        "client_id": "test-client",
         "retry_count": 1,
         "retry_limit": 3,
     }
@@ -82,11 +72,10 @@ def test_rehydrate_restores_every_field(payload):
     task_id = uuid4()
 
     task = rehydrated_task(
-        payload, task_id=task_id, client_id="stored-client", retry_count=2, retry_limit=5)
+        payload, task_id=task_id, retry_count=2, retry_limit=5)
 
     assert task.task_id == task_id
     assert task.payload == payload
-    assert task.client_id == "stored-client"
     assert task.retry_count == 2
     assert task.retry_limit == 5
 
@@ -129,13 +118,8 @@ def test_rehydrate_requires_a_state_object(payload, state):
         rehydrated_task(payload, state=state)
 
 
-def test_rehydrate_rejects_an_empty_client_id(payload):
-    with pytest.raises(ValidationError):
-        rehydrated_task(payload, client_id="")
-
-
 def test_model_validate_raises_and_points_to_the_supported_paths(payload):
-    stored = {"payload": payload, "client_id": "test-client", "retry_count": 99}
+    stored = {"payload": payload, "retry_count": 99}
 
     with pytest.raises(TypeError, match="rehydrate"):
         Task.model_validate(stored)
@@ -152,7 +136,7 @@ def test_model_copy_raises_and_points_to_the_supported_paths(payload):
 
 def test_model_construct_raises_and_points_to_the_supported_paths(payload):
     with pytest.raises(TypeError, match="rehydrate"):
-        Task.model_construct(payload=payload, client_id="", retry_count=99)
+        Task.model_construct(payload=payload, retry_count=99)
 
 
 def test_deprecated_copy_raises_and_points_to_the_supported_paths(payload):
@@ -177,7 +161,7 @@ def test_task_id_cannot_change_after_creation(payload):
 def test_task_still_supports_repr_and_equality(payload):
     task = new_task(payload)
 
-    assert "test-client" in repr(task)
+    assert str(task.task_id) in repr(task)
     assert task == task
     assert task != new_task(payload)
 
