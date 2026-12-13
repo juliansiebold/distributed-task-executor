@@ -57,6 +57,6 @@ Each question is settled in the issue that builds the part, just before building
 | How does the demo cut a Worker off, and does it cut it off from the Task Sink as well? | [#17](https://github.com/juliansiebold/distributed-task-executor/issues/17) |
 | Where does a late report go when the server restarted empty, so there is no Crash Report to add it to? | [#18](https://github.com/juliansiebold/distributed-task-executor/issues/18) |
 | What happens when the Dashboard fails or closes, does it run as its own process, and does anything restart dead parts? | [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) |
-| Does the Client send an ID that follows its request across every process, for tracing? | [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54) |
+| A unique request ID will follow a request across every process, for tracing. Who creates it, and how does it travel with the Task ID through the Task Queue to the Worker? | [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54) |
 
 The demo starts three Workers ([#20](https://github.com/juliansiebold/distributed-task-executor/issues/20)).
