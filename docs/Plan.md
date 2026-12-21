@@ -2,9 +2,9 @@
 
 ## Next step
 
-- **Issue:** [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) Map Tasks to and from storage
-- **Stage:** Grill, one short question about the Client ID, then Implement
-- **Handoff:** [handoff comment on #6](https://github.com/juliansiebold/distributed-task-executor/issues/6#issuecomment-7649296387)
+- **Issue:** [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
+- **Stage:** Implement. Estimate the size first, because it probably needs a split
+- **Handoff:** [handoff comment on #3](https://github.com/juliansiebold/distributed-task-executor/issues/3#issuecomment-7673675820)
 
 ## About this plan
 
@@ -48,7 +48,7 @@ Design only what the next issue needs, then build it. Questions about a part tha
 
 ### 1. Hexagon and first Task end to end
 
-One Task goes from `PUT /tasks/{id}` to Succeeded across separate processes. That works once #13 is done. The CI checks and test quality come after it, so a running Task comes first.
+One Task goes from `POST /tasks` to Succeeded across separate processes. That works once #13 is done. The CI checks and test quality come after it, so a running Task comes first.
 
 - [#16](https://github.com/juliansiebold/distributed-task-executor/issues/16) Restructure into one package with a working entry point
 - [#7](https://github.com/juliansiebold/distributed-task-executor/issues/7) Complete the Task lifecycle
@@ -104,8 +104,9 @@ Updated at every handoff to the next issue, together with "Next step". It counts
 | Date | Done | Left | Pace | MVP expected |
 | --- | --- | --- | --- | --- |
 | 2026-12-12 | 7 | 14 | 7 issues in 40 days | Early March 2027 |
+| 2026-12-13 | 8 | 13 | 8 issues in 41 days | Mid to late February 2027 |
 
-The date assumes the same pace for the issues left. It's a placeholder until #6 and #3 are done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold.
+The date assumes the same pace for the issues left. It's a placeholder until #3 is done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold.
 
 ## Options after the MVP
 

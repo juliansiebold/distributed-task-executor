@@ -7,14 +7,11 @@ A system that accepts Tasks from Clients and executes them on a pool of Workers,
 ### Participants
 
 **Client**:
-The person or thing that submits a Task under a Task ID it chooses, and asks for the Task by that ID.
+The person or thing that submits a Task, and asks for it by its Task ID.
 _Avoid_: Caller, creator, user, submitter
 
-**Client ID**:
-The identifier of the Client that submitted a Task.
-
 **API Listener**:
-The entry point that accepts a submitted Task, records it and places it on the Task Queue. It tells a repeat from a conflict, and answers a Client asking for a Task by its Task ID.
+The entry point that accepts a submitted Task, records it and places it on the Task Queue. It gives the Client the Task ID, and answers a Client asking for a Task by its Task ID.
 _Avoid_: Server, gateway, ingestion service
 
 **Worker**:
@@ -48,7 +45,7 @@ A single unit of work submitted for execution, tracked from submission to its fi
 _Avoid_: Job, record
 
 **Task ID**:
-The identifier the Client chooses for one Task, which refers to it for its whole life, across every Retry. Submitting the same Task ID again with the same Task Payload is a repeat; with a different Task Payload, it's a conflict.
+The identifier a Task gets when it is created, which refers to it for its whole life, across every Retry. Submitting the same Task Payload again creates another Task with its own Task ID.
 
 **Task Payload**:
 The data a Task carries that describes the work to perform.
