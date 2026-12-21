@@ -21,8 +21,9 @@ class RedisTaskQueue:
         await self._client.lpush(QUEUE_KEY, str(task_id))
 
     async def pop(self) -> TaskId:
-        while True:
+        popped = None
+        while popped is None:
             popped = await self._client.brpop([QUEUE_KEY], timeout=WAIT_SECONDS)
-            if popped is not None:
-                _, task_id = popped
-                return UUID(task_id.decode())
+        # BRPOP can wait on several lists, so it also returns the key it popped from.
+        _key, task_id = popped
+        return UUID(task_id.decode())
