@@ -22,7 +22,7 @@ STATES = {
 
 
 class InvalidTaskRecord(Exception):
-    """A stored record can't be turned back into a Task."""
+    """A stored record isn't valid JSON, or breaks the rules for a Task."""
 
 
 class TaskRecord(BaseModel):
@@ -48,7 +48,7 @@ def task_to_record(task: Task) -> str:
 
 
 def task_from_record(record: str) -> Task:
-    """Raises `InvalidTaskRecord` if the record breaks the rules for a Task."""
+    """Restores a stored Task, or raises `InvalidTaskRecord` if the record is invalid."""
     try:
         stored = TaskRecord.model_validate_json(record)
         return Task.rehydrate(
