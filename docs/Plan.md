@@ -2,8 +2,8 @@
 
 ## Next step
 
-- **Issue:** [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
-- **Stage:** Implement. Estimate the size first, because it probably needs a split
+- **Issue:** [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis Task Queue
+- **Stage:** Implement
 - **Handoff:** [handoff comment on #3](https://github.com/juliansiebold/distributed-task-executor/issues/3#issuecomment-7673675820)
 
 ## About this plan
@@ -58,7 +58,9 @@ One Task goes from `POST /tasks` to Succeeded across separate processes. That wo
 - [#41](https://github.com/juliansiebold/distributed-task-executor/issues/41) Document the system architecture
 - [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50) Work out the failure modes of the running system
 - [#6](https://github.com/juliansiebold/distributed-task-executor/issues/6) Map Tasks to and from storage
-- [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis adapter
+- [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis Task Queue
+- [#58](https://github.com/juliansiebold/distributed-task-executor/issues/58) fakeredis State Store: store and claim a Task
+- [#59](https://github.com/juliansiebold/distributed-task-executor/issues/59) fakeredis State Store: finish or recover a Task
 - [#9](https://github.com/juliansiebold/distributed-task-executor/issues/9) Create app config
 - [#5](https://github.com/juliansiebold/distributed-task-executor/issues/5) Wire adapters at startup
 - [#12](https://github.com/juliansiebold/distributed-task-executor/issues/12) API Listener
@@ -106,7 +108,7 @@ Updated at every handoff to the next issue, together with "Next step". It counts
 | 2026-12-12 | 7 | 14 | 7 issues in 40 days | Early March 2027 |
 | 2026-12-13 | 8 | 13 | 8 issues in 41 days | Mid to late February 2027 |
 
-The date assumes the same pace for the issues left. It's a placeholder until #3 is done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold.
+The date assumes the same pace for the issues left. It's a placeholder until #59 is done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold. Splitting #3 into #3, #58 and #59 adds two issues to the count but no work.
 
 ## Options after the MVP
 
