@@ -81,6 +81,7 @@ A Task survives a crashed Worker, and a Task that keeps failing ends in Dead Let
 
 The headline moment, and the proof behind it.
 
+- [#60](https://github.com/juliansiebold/distributed-task-executor/issues/60) Stop the fakeredis server using CPU for idle and closed connections
 - [#20](https://github.com/juliansiebold/distributed-task-executor/issues/20) demo command and dashboard
 - [#21](https://github.com/juliansiebold/distributed-task-executor/issues/21) Chaos tests
 
