@@ -2,9 +2,9 @@
 
 ## Next step
 
-- **Issue:** [#3](https://github.com/juliansiebold/distributed-task-executor/issues/3) fakeredis Task Queue
-- **Stage:** Implement
-- **Handoff:** [handoff comment on #3](https://github.com/juliansiebold/distributed-task-executor/issues/3#issuecomment-7673675820)
+- **Issue:** [#58](https://github.com/juliansiebold/distributed-task-executor/issues/58) fakeredis State Store: store and claim a Task
+- **Stage:** Grill, on whether callers of the State Store see `InvalidTaskRecord`. Then implement
+- **Handoff:** [handoff comment on #58](https://github.com/juliansiebold/distributed-task-executor/issues/58#issuecomment-7921014353)
 
 ## About this plan
 
@@ -108,8 +108,9 @@ Updated at every handoff to the next issue, together with "Next step". It counts
 | --- | --- | --- | --- | --- |
 | 2026-12-12 | 7 | 14 | 7 issues in 40 days | Early March 2027 |
 | 2026-12-13 | 8 | 13 | 8 issues in 41 days | Mid to late February 2027 |
+| 2026-12-21 | 9 | 15 | 9 issues in 49 days | Mid March 2027 |
 
-The date assumes the same pace for the issues left. It's a placeholder until #59 is done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold. Splitting #3 into #3, #58 and #59 adds two issues to the count but no work.
+The date assumes the same pace for the issues left. It's a placeholder until #59 is done, because the pace so far comes mostly from design and domain work. The first estimate, from November 2, was 4 to 6 weeks through milestone 4, and it didn't hold. Splitting #3 into #3, #58 and #59 adds two issues to the count but no work, and #60 is new work found while building #3.
 
 ## Options after the MVP
 
