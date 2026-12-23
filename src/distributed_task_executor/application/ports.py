@@ -145,7 +145,8 @@ class StateStore(Protocol):
 
         Raises `TaskChanged` if another write got there first, `TaskException`
         if the Task isn't Pending, `TaskNotFound` if there is no such Task, and
-        `TaskUnreadable` if its record can't be read. Nothing is written then.
+        `TaskUnreadable` if its record can't be read, and `ValueError` if `ttl`
+        is under a millisecond. Nothing is written then.
         """
         ...
 
@@ -154,7 +155,8 @@ class StateStore(Protocol):
 
         Raises `LeaseLost` if the Lease has expired, belongs to another Worker
         or is for a stale Attempt. Never raises `TaskNotFound`, because a valid
-        Lease always belongs to a stored Task.
+        Lease always belongs to a stored Task. Raises `ValueError`, and leaves
+        the Lease as it was, if `ttl` is under a millisecond.
         """
         ...
 

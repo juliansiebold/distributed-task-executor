@@ -214,3 +214,32 @@ class StateStoreContract:
         async with connect() as store:
             with pytest.raises(LeaseLost):
                 await store.heartbeat(Lease(task_id=uuid4(), worker_id="worker-1", attempt=1), TTL)
+
+    @pytest.mark.parametrize("ttl", [timedelta(microseconds=500), timedelta(0), -TTL], ids=["under 1 ms", "zero", "negative"])
+    async def test_claiming_with_a_ttl_under_a_millisecond_is_refused_and_writes_nothing(
+        self, connect: Connect, ttl: timedelta
+    ):
+        task = new_task()
+
+        async with connect() as store:
+            await store.add(task)
+            with pytest.raises(ValueError):
+                await store.claim(task.task_id, "worker-1", ttl)
+
+            assert isinstance((await store.get(task.task_id)).state, PendingState)
+            with pytest.raises(LeaseLost):
+                await store.heartbeat(Lease(task_id=task.task_id, worker_id="worker-1", attempt=1), TTL)
+
+    @pytest.mark.parametrize("ttl", [timedelta(microseconds=500), timedelta(0), -TTL], ids=["under 1 ms", "zero", "negative"])
+    async def test_a_heartbeat_with_a_ttl_under_a_millisecond_is_refused_and_keeps_the_lease(
+        self, connect: Connect, ttl: timedelta
+    ):
+        task = new_task()
+
+        async with connect() as store:
+            await store.add(task)
+            lease = await store.claim(task.task_id, "worker-1", TTL)
+            with pytest.raises(ValueError):
+                await store.heartbeat(lease, ttl)
+
+            await store.heartbeat(lease, TTL)  # Still held.

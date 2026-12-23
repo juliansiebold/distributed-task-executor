@@ -35,12 +35,19 @@ def lease_value(lease: Lease) -> str:
     return f"{lease.attempt}:{lease.worker_id}"
 
 
+def milliseconds(ttl: timedelta) -> int:
+    """The TTL as Redis takes it. Redis would delete the key for 0 or less, so refuse that."""
+    if ttl < timedelta(milliseconds=1):
+        raise ValueError(f"A Lease needs a TTL of at least a millisecond, not {ttl}.")
+    return ttl // timedelta(milliseconds=1)
+
+
 def read_task(task_id: TaskId, record: bytes | None) -> Task:
     if record is None:
         raise TaskNotFound(f"No Task is stored under {task_id}.")
     try:
         return task_from_record(record.decode())
-    except InvalidTaskRecord as error:
+    except (UnicodeDecodeError, InvalidTaskRecord) as error:
         raise TaskUnreadable(f"The Task stored under {task_id} can't be read: {error}") from error
 
 
@@ -58,6 +65,9 @@ class RedisStateStore:
 
     async def claim(self, task_id: TaskId, worker_id: WorkerId, ttl: timedelta) -> Lease:
         key = task_key(task_id)
+        # Checked before anything is written: Redis doesn't undo the Task's SET
+        # if the Lease's SET fails inside the same transaction.
+        px = milliseconds(ttl)
         async with self._client.pipeline() as transaction:
             # If anyone writes the Task between this WATCH and EXEC, EXEC writes nothing.
             await transaction.watch(key)
@@ -68,7 +78,7 @@ class RedisStateStore:
             transaction.multi()
             transaction.set(key, task_to_record(task))
             # The server removes the Lease key when the TTL runs out (ADR 005).
-            transaction.set(lease_key(task_id), lease_value(lease), px=ttl // timedelta(milliseconds=1))
+            transaction.set(lease_key(task_id), lease_value(lease), px=px)
             try:
                 await transaction.execute()
             except WatchError as error:
@@ -77,13 +87,14 @@ class RedisStateStore:
 
     async def heartbeat(self, lease: Lease, ttl: timedelta) -> None:
         key = lease_key(lease.task_id)
+        px = milliseconds(ttl)
         lost = LeaseLost(f"{lease.worker_id} no longer holds the Lease for Attempt {lease.attempt}.")
         async with self._client.pipeline() as transaction:
             await transaction.watch(key)
             if await transaction.get(key) != lease_value(lease).encode():
                 raise lost
             transaction.multi()
-            transaction.pexpire(key, ttl // timedelta(milliseconds=1))
+            transaction.pexpire(key, px)
             try:
                 [renewed] = await transaction.execute()
             except WatchError as error:
