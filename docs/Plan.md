@@ -3,8 +3,9 @@
 ## Next step
 
 - **Issue:** [#58](https://github.com/juliansiebold/distributed-task-executor/issues/58) fakeredis State Store: store and claim a Task
-- **Stage:** Grill, on whether callers of the State Store see `InvalidTaskRecord`. Then implement
+- **Stage:** Implement, on the branch `julian/fakeredis-claim`. The grill is done
 - **Handoff:** [handoff comment on #58](https://github.com/juliansiebold/distributed-task-executor/issues/58#issuecomment-7921014353)
+- **Grill outcome:** [post-grill comment on #58](https://github.com/juliansiebold/distributed-task-executor/issues/58#issuecomment-7995984377)
 
 ## About this plan
 
@@ -117,6 +118,8 @@ The date assumes the same pace for the issues left. It's a placeholder until #59
 Ideas that came up while designing and aren't needed for the MVP. Pick from this list to go deeper once it runs.
 
 - **Switch auto-restart off in the demo:** show what each failure looks like when nothing restarts the dead part. It adds a second outcome to build and test for every failure, and needs a key that kills the Orchestrator Watchdog. From the grill for [#50](https://github.com/juliansiebold/distributed-task-executor/issues/50).
+- **Move an unreadable Task aside:** when the State Store can't read a Task's record (`TaskUnreadable`), nothing can apply `Task.dead_letter` to it, so the Watchdog keeps re-queuing it. A fallback would move its Task ID to Dead Letter anyway and keep the error message somewhere outside the broken record. The MVP accepts the loop instead, because nothing is lost. From the grill for [#58](https://github.com/juliansiebold/distributed-task-executor/issues/58).
+- **Break a record on purpose in the demo:** show what happens when a stored record can't be read: the loop above, and with the fallback, the Task moved aside. From the grill for [#58](https://github.com/juliansiebold/distributed-task-executor/issues/58).
 - **Observability with OpenTelemetry:** [#54](https://github.com/juliansiebold/distributed-task-executor/issues/54) follows a Task across processes and raises an alert when a part fails. It widens [#22](https://github.com/juliansiebold/distributed-task-executor/issues/22).
 
 ## Parked
