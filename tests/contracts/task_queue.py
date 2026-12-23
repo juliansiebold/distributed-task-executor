@@ -5,14 +5,13 @@ To check an adapter, subclass `TaskQueueContract` in a test file and provide a
 """
 
 import asyncio
-import multiprocessing
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
-from multiprocessing.synchronize import Barrier
 from uuid import uuid4
 
 import pytest
 
+from contracts.processes import processes_that_start_together, wait_for_everyone
 from distributed_task_executor.application.ports import TaskQueue
 from distributed_task_executor.core.models import TaskId
 
@@ -26,16 +25,10 @@ async def pop(queue: TaskQueue) -> TaskId:
     return await asyncio.wait_for(queue.pop(), timeout=5)
 
 
-def share_barrier(barrier: Barrier) -> None:
-    """Runs once in each new process, because a barrier can't be sent with a job."""
-    global everyone_ready
-    everyone_ready = barrier
-
-
 def pop_in_this_process(connect: Connect, count: int) -> list[TaskId]:
     async def pop_many() -> list[TaskId]:
         async with connect() as queue:
-            everyone_ready.wait(timeout=30)
+            wait_for_everyone()
             return [await pop(queue) for _ in range(count)]
 
     return asyncio.run(pop_many())
@@ -90,11 +83,7 @@ class TaskQueueContract:
         task_ids = [uuid4() for _ in range(20)]
 
         # Two processes pop while this one pushes, as Workers and the API Listener do.
-        # Nobody starts until all three are ready, so the pops really overlap and
-        # one process can't take both jobs.
-        context = multiprocessing.get_context("spawn")
-        barrier = context.Barrier(3)
-        with context.Pool(2, initializer=share_barrier, initargs=(barrier,)) as processes:
+        with processes_that_start_together(2) as (processes, barrier):
             results = [processes.apply_async(pop_in_this_process, (connect, 10)) for _ in range(2)]
             async with connect() as queue:
                 await asyncio.to_thread(barrier.wait, 30)

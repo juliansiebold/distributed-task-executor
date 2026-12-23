@@ -39,6 +39,15 @@ class TaskAlreadyExists(Exception):
     """A Task with this Task ID is already stored."""
 
 
+class TaskUnreadable(Exception):
+    """A Task is stored under this Task ID, but its record can't be read.
+
+    Only our own code writes records, so this means a bug, or processes running
+    different versions of the code. It isn't a race, unlike `TaskException`
+    from `claim`, so a caller mustn't drop it silently.
+    """
+
+
 @dataclass(frozen=True)
 class Lease:
     """A Worker's exclusive, time-limited claim on one Task.
@@ -121,7 +130,8 @@ class StateStore(Protocol):
     async def get(self, task_id: TaskId) -> Task:
         """Returns the stored Task.
 
-        Raises `TaskNotFound` if there is none.
+        Raises `TaskNotFound` if there is none, and `TaskUnreadable` if its
+        record can't be read.
         """
         ...
 
@@ -134,7 +144,9 @@ class StateStore(Protocol):
         The Lease expires `ttl` after the claim unless a Heartbeat renews it.
 
         Raises `TaskChanged` if another write got there first, `TaskException`
-        if the Task isn't Pending, and `TaskNotFound` if there is no such Task.
+        if the Task isn't Pending, `TaskNotFound` if there is no such Task, and
+        `TaskUnreadable` if its record can't be read, and `ValueError` if `ttl`
+        is under a millisecond. Nothing is written then.
         """
         ...
 
@@ -143,7 +155,8 @@ class StateStore(Protocol):
 
         Raises `LeaseLost` if the Lease has expired, belongs to another Worker
         or is for a stale Attempt. Never raises `TaskNotFound`, because a valid
-        Lease always belongs to a stored Task.
+        Lease always belongs to a stored Task. Raises `ValueError`, and leaves
+        the Lease as it was, if `ttl` is under a millisecond.
         """
         ...
 
