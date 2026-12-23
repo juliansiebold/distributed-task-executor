@@ -10,6 +10,7 @@ from distributed_task_executor.application.ports import (
     TaskChanged,
     TaskLeased,
     TaskNotFound,
+    TaskUnreadable,
     WriteRefused,
 )
 
@@ -40,7 +41,9 @@ def test_refused_writes_can_be_caught_as_one_kind(refusal: type[WriteRefused]) -
         raise refusal("refused")
 
 
-@pytest.mark.parametrize("missing_or_duplicate", [TaskNotFound, TaskAlreadyExists])
+@pytest.mark.parametrize(
+    "missing_or_duplicate", [TaskNotFound, TaskAlreadyExists, TaskUnreadable]
+)
 def test_missing_or_duplicate_tasks_are_not_refused_writes(
     missing_or_duplicate: type[Exception],
 ) -> None:
